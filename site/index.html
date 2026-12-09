@@ -113,7 +113,7 @@ section{padding:64px 0}
 .split p{color:var(--muted);margin:0 0 18px}
 .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:16px}
 .sc{position:relative;height:230px;border-radius:14px;overflow:hidden;background:var(--ph);box-shadow:0 10px 26px #6b544822;transition:.25s}
-.sc:hover{transform:translateY(-5px)}
+@media(hover:hover){.sc:hover{transform:translateY(-5px)}}
 .sc{background-size:cover;background-position:center}
 .sc{cursor:pointer;-webkit-tap-highlight-color:transparent}
 .sc:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
@@ -134,6 +134,20 @@ section{padding:64px 0}
 .title .line{margin:10px auto 0}
 .book{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:28px;box-shadow:0 16px 44px #6b544818}
 .lbl{font-weight:500;margin:18px 0 8px;display:block}
+.dd{position:relative}
+.dd-btn{width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:13px 16px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font:300 1rem Heebo,sans-serif;cursor:pointer;text-align:right;transition:border-color .2s,box-shadow .2s}
+.dd-btn:hover,.dd.open .dd-btn{border-color:var(--accent)}
+.dd.open .dd-btn{box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 18%,transparent)}
+.dd-val{color:var(--muted)}.dd.set .dd-val{color:var(--ink);font-weight:400}
+.dd-ar{width:9px;height:9px;border-left:1.5px solid var(--accent);border-bottom:1.5px solid var(--accent);transform:translateY(-3px) rotate(-45deg);transition:transform .25s;flex:0 0 auto}
+.dd.open .dd-ar{transform:translateY(2px) rotate(135deg)}
+.dd-pan{display:grid;grid-template-rows:0fr;transition:grid-template-rows .3s ease}
+.dd-pan>*{min-height:0;overflow:hidden}
+.dd.open .dd-pan{grid-template-rows:1fr}
+.dd.open .dd-pan>*{padding-top:10px}
+#dd-svc .opts{flex-direction:column;gap:6px}
+#dd-svc .chip{display:flex;justify-content:space-between;text-align:right;padding:12px 16px}
+#dd-day .days{flex-wrap:wrap;overflow:hidden;padding-bottom:0}
 .opts,.days,.slots{display:flex;gap:8px;flex-wrap:wrap}
 .days{flex-wrap:nowrap;overflow-x:auto;padding-bottom:6px}
 .chip{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:10px;padding:9px 16px;cursor:pointer;font:300 .95rem Heebo,sans-serif;transition:.15s}
@@ -263,11 +277,11 @@ footer a{color:#e8c9bf}
 <div class="title"><h2>הזמנת תור</h2><span class="line"></span></div>
 <div class="book">
 <label class="lbl" style="margin-top:0">1. בחרי טיפול</label>
-<div class="opts" id="svc"></div>
+<div class="dd" id="dd-svc"><button type="button" class="dd-btn" aria-expanded="false"><span class="dd-val" data-ph="אנא בחרי סוג טיפול">אנא בחרי סוג טיפול</span><span class="dd-ar" aria-hidden="true"></span></button><div class="dd-pan"><div class="opts" id="svc"></div></div></div>
 <label class="lbl">2. בחרי יום</label>
-<div class="days" id="days"></div>
+<div class="dd" id="dd-day"><button type="button" class="dd-btn" aria-expanded="false"><span class="dd-val" data-ph="אנא בחרי יום">אנא בחרי יום</span><span class="dd-ar" aria-hidden="true"></span></button><div class="dd-pan"><div class="days" id="days"></div></div></div>
 <label class="lbl">3. בחרי שעה</label>
-<div class="slots" id="slots"></div>
+<div class="dd" id="dd-time"><button type="button" class="dd-btn" aria-expanded="false"><span class="dd-val" data-ph="אנא בחרי שעה">אנא בחרי שעה</span><span class="dd-ar" aria-hidden="true"></span></button><div class="dd-pan"><div class="slots" id="slots"></div></div></div>
 <div class="hint" data-c="hours_text">ימים א׳–ה׳ 09:00–18:00 · שישי ושבת סגור</div>
 <label class="lbl">4. הפרטים שלך</label>
 <div class="two"><input id="nm" placeholder="שם מלא" autocomplete="name"><input id="ph" type="tel" placeholder="טלפון" autocomplete="tel" dir="ltr" style="text-align:right"></div>
@@ -290,6 +304,6 @@ footer a{color:#e8c9bf}
 <div class="credit">נבנה ועוצב ע״י <a href="https://wa.me/972556654987?text=%D7%94%D7%99%D7%99%20%D7%93%D7%91%D7%99%D7%A8%21%20%D7%A8%D7%90%D7%99%D7%AA%D7%99%20%D7%90%D7%AA%20%D7%94%D7%90%D7%AA%D7%A8%20%D7%A9%D7%9C%20Noa%20Cosmetics%20%D7%95%D7%90%D7%A0%D7%99%20%D7%A8%D7%95%D7%A6%D7%94%20%D7%92%D7%9D%20%D7%90%D7%AA%D7%A8%20%D7%9B%D7%96%D7%94%20%F0%9F%98%8A%20%D7%90%D7%A4%D7%A9%D7%A8%20%D7%9C%D7%A9%D7%9E%D7%95%D7%A2%20%D7%A4%D7%A8%D7%98%D7%99%D7%9D%3F" target="_blank" rel="noopener" aria-label="דביר דהרי – רוצים אתר כזה? שלחו הודעה בוואטסאפ">דביר דהרי</a></div>
 </footer>
 
-<script src="app.js?v=5"></script>
+<script src="app.js?v=7"></script>
 </body>
 </html>

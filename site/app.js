@@ -9,7 +9,7 @@ const IMG=["images/img01.jpg", "images/img02.jpg", "images/img03.jpg", "images/i
 const API='/api';
 const SERVICES=[{k:'brows',n:'עיצוב גבות',p:60},{k:'lash',n:'הרמת ריסים',p:200},{k:'lift',n:'הרמת גבות',p:150},{k:'combo',n:'חבילה משולבת',p:320}];
 const DN=['ראשון','שני','שלישי','רביעי','חמישי','שישי'];
-let st={svc:'brows',date:null,time:null},taken=new Set(),closedDays=new Set(),db=null;
+let st={svc:null,date:null,time:null},taken=new Set(),closedDays=new Set(),db=null;
 const $=id=>document.getElementById(id);
 const pad=n=>String(n).padStart(2,'0');
 const dk=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
@@ -25,19 +25,27 @@ document.querySelectorAll('[data-img]').forEach(e=>{const v=CFG[e.dataset.img];i
 if(j.gallery&&j.gallery.length){$('gal').innerHTML='';j.gallery.forEach(id=>{const s='https://drive.google.com/thumbnail?id='+id+'&sz=w1000',im=document.createElement('img');im.src=s;im.loading='lazy';im.alt='עבודה של נעה';im.onclick=()=>{$('lb').firstChild.src=s;$('lb').classList.add('on')};$('gal').appendChild(im)})}
 renderSvc();renderDays();renderSlots()}catch(e){}}
 const dates=[];{const t=new Date();for(let i=0;dates.length<14&&i<30;i++){const d=new Date(t.getFullYear(),t.getMonth(),t.getDate()+i);if(d.getDay()<5)dates.push(d)}}
-st.date=dk(dates[0]);
-function renderSvc(){$('svc').innerHTML='';SERVICES.forEach(s=>{const b=document.createElement('button');b.className='chip'+(st.svc===s.k?' on':'');b.textContent=s.n+' · '+s.p+' ₪';b.onclick=()=>{st.svc=s.k;renderSvc()};$('svc').appendChild(b)})}
-function renderDays(){$('days').innerHTML='';dates.forEach(d=>{const b=document.createElement('button');const k=dk(d);b.className='chip day'+(st.date===k?' on':'');b.innerHTML='<small>'+DN[d.getDay()]+'</small><b>'+d.getDate()+'</b><small>'+pad(d.getMonth()+1)+'</small>';b.onclick=()=>{st.date=k;st.time=null;renderDays();renderSlots();upd()};$('days').appendChild(b)})}
+/* תיבות בחירה נפתחות: טיפול, יום, שעה */
+const ddClose=except=>document.querySelectorAll('.dd.open').forEach(x=>{if(x!==except){x.classList.remove('open');x.querySelector('.dd-btn').setAttribute('aria-expanded','false')}});
+const ddOpen=id=>{const x=$('dd-'+id);ddClose(x);x.classList.add('open');x.querySelector('.dd-btn').setAttribute('aria-expanded','true')};
+function ddLabel(id,v){const x=$('dd-'+id),e=x.querySelector('.dd-val');e.textContent=v||e.dataset.ph;x.classList.toggle('set',!!v)}
+document.querySelectorAll('.dd').forEach(x=>x.querySelector('.dd-btn').addEventListener('click',()=>x.classList.contains('open')?ddClose():ddOpen(x.id.slice(3))));
+document.addEventListener('click',e=>{if(e.target.isConnected&&!e.target.closest('.dd'))ddClose()});
+function renderSvc(){$('svc').innerHTML='';SERVICES.forEach(s=>{const b=document.createElement('button');b.className='chip'+(st.svc===s.k?' on':'');b.innerHTML='<span></span><span></span>';b.firstChild.textContent=s.n;b.lastChild.textContent=s.p+' ₪';b.onclick=()=>{st.svc=s.k;renderSvc();ddClose();upd()};$('svc').appendChild(b)});
+  const s=SERVICES.find(x=>x.k===st.svc);ddLabel('svc',s&&s.n+' · '+s.p+' ₪')}
+function renderDays(){$('days').innerHTML='';dates.forEach(d=>{const b=document.createElement('button');const k=dk(d);b.className='chip day'+(st.date===k?' on':'');b.innerHTML='<small>'+DN[d.getDay()]+'</small><b>'+d.getDate()+'</b><small>'+pad(d.getMonth()+1)+'</small>';b.onclick=()=>{st.date=k;st.time=null;renderDays();renderSlots();upd();ddOpen('time')};$('days').appendChild(b)});
+  const d=dates.find(x=>dk(x)===st.date);ddLabel('day',d&&'יום '+DN[d.getDay()]+' · '+d.getDate()+'/'+(d.getMonth()+1))}
 function renderSlots(){
-  const d=dates.find(x=>dk(x)===st.date);$('slots').innerHTML='';const now=new Date();
+  const d=dates.find(x=>dk(x)===st.date);$('slots').innerHTML='';const now=new Date();ddLabel('time',st.time);
+  if(!d){$('slots').innerHTML='<div class="hint" style="margin:0">קודם בחרי יום 🙂</div>';return}
   if(!hoursFor(d).length){$('slots').innerHTML='<div class="hint" style="margin:0">ביום הזה אני לא עובדת 🌿 בחרי יום אחר.</div>';return}
   hoursFor(d).forEach(h=>{const b=document.createElement('button');b.className='chip'+(st.time===h?' on':'');b.textContent=h;
     const past=dk(now)===st.date&&parseInt(h)<=now.getHours();
     b.disabled=past||taken.has(st.date+'_'+h);
-    b.onclick=()=>{st.time=h;renderSlots();upd()};$('slots').appendChild(b)});
+    b.onclick=()=>{st.time=h;renderSlots();upd();ddClose()};$('slots').appendChild(b)});
 }
 const phN=()=>$('ph').value.replace(/\D/g,'').replace(/^972/,'0');
-function upd(){$('go').disabled=!(st.date&&st.time&&$('nm').value.trim().length>1&&/^05\d{8}$/.test(phN()))}
+function upd(){$('go').disabled=!(st.svc&&st.date&&st.time&&$('nm').value.trim().length>1&&/^05\d{8}$/.test(phN()))}
 function show(t,err){const m=$('msg');m.textContent=t;m.className='msg show'+(err?' err':'')}
 ['nm','ph'].forEach(i=>$(i).addEventListener('input',upd));
 $('go').onclick=async()=>{
@@ -63,7 +71,7 @@ if(API){const ld=async()=>{try{const r=await fetch(API+'?action=taken');const j=
 $('heroimg').style.backgroundImage='url('+IMG[2]+')';
 document.querySelectorAll('.sc[data-i]').forEach(e=>e.style.backgroundImage='url('+IMG[e.dataset.i]+')');
 document.querySelectorAll('.sc').forEach(c=>{c.tabIndex=0;c.setAttribute('role','button');c.setAttribute('aria-expanded','false');
-const t=()=>{const o=c.classList.toggle('open');c.setAttribute('aria-expanded',o)};
+const t=()=>{const o=c.classList.toggle('open');c.setAttribute('aria-expanded',o);if(o)document.querySelectorAll('.sc.open').forEach(x=>{if(x!==c){x.classList.remove('open');x.setAttribute('aria-expanded','false')}})};
 c.addEventListener('click',t);c.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();t()}})});
 document.querySelectorAll('[data-bg]').forEach(e=>e.style.backgroundImage='url('+IMG[e.dataset.bg]+')');
 IMG.forEach((s,i)=>{const im=document.createElement('img');im.src=s;im.loading='lazy';im.alt='עבודה של נעה';im.onclick=()=>{$('lb').firstChild.src=s;$('lb').classList.add('on')};$('gal').appendChild(im)});
