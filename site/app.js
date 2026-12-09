@@ -1,3 +1,10 @@
+if('scrollRestoration' in history)history.scrollRestoration='manual';
+if(!location.hash)window.scrollTo(0,0);
+/* קישורים פנימיים (תפריט, כפתורים): גוללים בלי להוסיף #… לכתובת, כדי שרענון יחזיר לראש הדף */
+document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[href^="#"]');if(!a)return;const id=a.getAttribute('href').slice(1);
+  const t=id?document.getElementById(id):null;if(!t&&id!=='top'&&id)return;e.preventDefault();
+  (t||document.body).scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});
+  if(location.hash)history.replaceState(null,'',location.pathname+location.search)});
 const IMG=["images/img01.jpg", "images/img02.jpg", "images/img03.jpg", "images/img04.jpg", "images/img05.jpg", "images/img06.jpg", "images/img07.jpg", "images/img08.jpg", "images/img09.jpg", "images/img10.jpg", "images/img11.jpg", "images/img12.jpg", "images/img13.jpg", "images/img14.jpg", "images/img15.jpg"];
 const API='/api';
 const SERVICES=[{k:'brows',n:'עיצוב גבות',p:60},{k:'lash',n:'הרמת ריסים',p:200},{k:'lift',n:'הרמת גבות',p:150},{k:'combo',n:'חבילה משולבת',p:320}];
@@ -51,7 +58,7 @@ $('go').onclick=async()=>{
   }catch(e){show('לא הצלחנו לשמור את התור. נסי שוב או פני אלינו בוואטסאפ.',true);upd()}
 };
 renderSvc();renderDays();renderSlots();
-if(API)loadContent();
+const contentReady=API?loadContent():Promise.resolve();
 if(API){const ld=async()=>{try{const r=await fetch(API+'?action=taken');const j=await r.json();taken=new Set(j.taken);closedDays=new Set(j.closed||[]);renderSlots()}catch(e){}};ld();setInterval(ld,30000)}
 $('heroimg').style.backgroundImage='url('+IMG[2]+')';
 document.querySelectorAll('.sc[data-i]').forEach(e=>e.style.backgroundImage='url('+IMG[e.dataset.i]+')');
@@ -68,8 +75,22 @@ links.forEach(a=>a.addEventListener('click',()=>set(false)));
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&m.classList.contains('open')){set(false);b.focus()}});
 document.addEventListener('click',e=>{if(m.classList.contains('open')&&!m.contains(e.target)&&!b.contains(e.target))set(false)});})();
 (()=>{const rm=matchMedia('(prefers-reduced-motion:reduce)').matches;
-const els=[...document.querySelectorAll('.title,.trust>.wrap>div,.split>div:first-child,.sc,.about .wrap>*,.book,.gal-wrap,.faq')];
+const els=[...document.querySelectorAll('.title,.split>div:first-child,.sc,.about .wrap>*,.book,.gal-wrap,.faq')];
 if(!rm&&'IntersectionObserver' in window){els.forEach(e=>{e.classList.add('rv');e.style.transitionDelay=Math.min([...e.parentNode.children].indexOf(e),5)*.12+'s'});
 const io=new IntersectionObserver(es=>es.forEach(x=>{if(x.isIntersecting){const e=x.target;e.classList.add('in');io.unobserve(e);setTimeout(()=>{e.classList.remove('rv','in');e.style.transitionDelay=''},1600)}}),{threshold:.12});els.forEach(e=>io.observe(e))}
 const g=$('gal');document.querySelector('.gb-l').onclick=()=>g.scrollBy({left:-g.clientWidth*.8});document.querySelector('.gb-r').onclick=()=>g.scrollBy({left:g.clientWidth*.8})})();
 (async()=>{try{const c=window.claude&&await claude.use('db');if(c){db=c;c.collection('taken').onSnapshot(s=>{taken=new Set(s.docs.map(x=>x.id));renderSlots()},()=>{})}}catch(e){}})();
+
+/* מילים שקופצות פנימה בכותרות החלקים כשמגיעים אליהן */
+(()=>{if(matchMedia('(prefers-reduced-motion:reduce)').matches||!('IntersectionObserver' in window))return;
+const split=el=>{if(el.classList.contains('pw'))return;let i=0;
+  [...el.childNodes].forEach(n=>{if(n.nodeType!==3)return;const f=document.createDocumentFragment();
+    n.textContent.split(/(\s+)/).forEach(t=>{if(!t)return;if(/^\s+$/.test(t)){f.appendChild(document.createTextNode(t));return}
+      const w=document.createElement('span');w.className='w';w.style.setProperty('--d',i++);w.textContent=t;f.appendChild(w)});
+    n.replaceWith(f)});el.classList.add('pw')};
+const go=()=>{
+  const hs=[...document.querySelectorAll('section h2')];hs.forEach(split);
+  const io=new IntersectionObserver(es=>es.forEach(x=>{if(x.isIntersecting){x.target.classList.add('pop');io.unobserve(x.target)}}),{threshold:.3});
+  hs.forEach(e=>io.observe(e));
+  setTimeout(()=>document.querySelectorAll('.pw').forEach(e=>{if(!e.classList.contains('pop')&&e.getBoundingClientRect().top<innerHeight)e.classList.add('pop')}),2500)};
+Promise.race([contentReady,new Promise(r=>setTimeout(r,1500))]).then(go,go)})();
