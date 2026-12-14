@@ -20,9 +20,8 @@ const fixText = v => String(v ?? '').replace(/סגנוד/g,'סגנון');
 async function loadContent(){try{const r=await fetch(API+'?action=content');const j=await r.json();CFG=j.content||{};
 document.querySelectorAll('[data-c]').forEach(e=>{const v=CFG[e.dataset.c];if(v){e.textContent=fixText(v);e.style.whiteSpace='pre-line'}});
 SERVICES.forEach((s,i)=>{const n=i+1;if(CFG['svc'+n+'_name'])s.n=fixText(CFG['svc'+n+'_name']);if(CFG['svc'+n+'_price'])s.p=CFG['svc'+n+'_price']});
-if(CFG.whatsapp){WA=CFG.whatsapp;$('wal').href='https://wa.me/'+WA}if(CFG.phone)$('tel').href='tel:'+CFG.phone.replace(/[^\d+]/g,'');
+if(CFG.whatsapp){WA=CFG.whatsapp;$('wal').href='https://wa.me/'+WA;if($('wa2'))$('wa2').href='https://wa.me/'+WA}if(CFG.phone){$('tel').href='tel:'+CFG.phone.replace(/[^\d+]/g,'');}
 document.querySelectorAll('[data-img]').forEach(e=>{const v=CFG[e.dataset.img];if(v)e.style.backgroundImage='url('+gi(v)+')'});
-if(j.gallery&&j.gallery.length){$('gal').innerHTML='';j.gallery.forEach(id=>{const s='https://drive.google.com/thumbnail?id='+id+'&sz=w1000',im=document.createElement('img');im.src=s;im.loading='lazy';im.alt='עבודה של נעה';im.onclick=()=>{$('lb').firstChild.src=s;$('lb').classList.add('on')};$('gal').appendChild(im)})}
 renderSvc();renderDays();renderSlots()}catch(e){}}
 const dates=[];{const t=new Date();for(let i=0;dates.length<14&&i<30;i++){const d=new Date(t.getFullYear(),t.getMonth(),t.getDate()+i);if(d.getDay()<5)dates.push(d)}}
 /* תיבות בחירה נפתחות: טיפול, יום, שעה */
@@ -68,13 +67,24 @@ $('go').onclick=async()=>{
 renderSvc();renderDays();renderSlots();
 const contentReady=API?loadContent():Promise.resolve();
 if(API){const ld=async()=>{try{const r=await fetch(API+'?action=taken');const j=await r.json();taken=new Set(j.taken);closedDays=new Set(j.closed||[]);renderSlots()}catch(e){}};ld();setInterval(ld,30000)}
-$('heroimg').style.backgroundImage='url('+IMG[2]+')';
-document.querySelectorAll('.sc[data-i]').forEach(e=>e.style.backgroundImage='url('+IMG[e.dataset.i]+')');
-document.querySelectorAll('.sc').forEach(c=>{c.tabIndex=0;c.setAttribute('role','button');c.setAttribute('aria-expanded','false');
-const t=()=>{const o=c.classList.toggle('open');c.setAttribute('aria-expanded',o);if(o)document.querySelectorAll('.sc.open').forEach(x=>{if(x!==c){x.classList.remove('open');x.setAttribute('aria-expanded','false')}})};
-c.addEventListener('click',t);c.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();t()}})});
+if($('heroimg'))$('heroimg').style.backgroundImage='url('+IMG[2]+')';
+/* טיפולים בקליניקה: לחיצה על ריבוע פותחת מתחת תיאור, מחיר וגלריה של אותו טיפול */
+const CAT=[[13,10,11,12,7],[9,3,15,6],[1,8,2],[5,4,14]];
+(()=>{const cards=[...document.querySelectorAll('.sc')],pan=$('svcpan');if(!pan)return;
+  let tmr;const open=i=>{cards.forEach((x,j)=>{x.classList.toggle('open',j===i);x.setAttribute('aria-expanded',j===i)});clearTimeout(tmr);
+    fill(i)};
+  const fill=i=>{const c=cards[i],g=k=>(c.querySelector('[data-c$="_'+k+'"]')||{}).textContent||'';pan.classList.remove('out');
+    pan.innerHTML='<div class="sp-info"><div class="sp-head"><div><h3></h3><p></p></div><div class="sp-price"></div></div><button type="button" class="btn sp-book"></button></div><div class="sp-gal-title">תמונות מהקליניקה</div><div class="sp-gal"></div>';
+    pan.querySelector('h3').textContent=g('name');pan.querySelector('p').textContent=g('desc');pan.querySelector('.sp-price').textContent=g('price')+' ₪';pan.querySelector('.sp-book').textContent='לקביעת תור ל'+g('name')+' ←';
+    const gal=pan.querySelector('.sp-gal');(CAT[i]||[]).forEach((n,q)=>{const src=IMG[n-1];if(!src)return;const im=document.createElement('img');im.style.setProperty('--k',q);im.src=src;im.loading='eager';im.alt=g('name')+' – עבודה של נעה';im.onclick=()=>{$('lb').firstChild.src=src;$('lb').classList.add('on')};gal.appendChild(im)});
+    pan.querySelector('.sp-book').onclick=()=>{if(SERVICES[i]){st.svc=SERVICES[i].k;renderSvc();upd()}$('book').scrollIntoView({behavior:'smooth'})};
+    pan.hidden=false;pan.classList.remove('show');void pan.offsetWidth;pan.classList.add('show')};
+  const close=()=>{clearTimeout(tmr);pan.classList.remove('out');cards.forEach(x=>{x.classList.remove('open');x.setAttribute('aria-expanded','false')});pan.hidden=true};
+  const pre=()=>CAT.flat().forEach(n=>{if(IMG[n-1])(new Image()).src=IMG[n-1]});if(document.readyState==='complete')setTimeout(pre,300);else addEventListener('load',()=>setTimeout(pre,300));
+  cards.forEach((c,i)=>{c.tabIndex=0;c.setAttribute('role','button');c.setAttribute('aria-expanded','false');c.setAttribute('aria-controls','svcpan');
+    const t=()=>c.classList.contains('open')?close():open(i);
+    c.addEventListener('click',t);c.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();t()}})})})();
 document.querySelectorAll('[data-bg]').forEach(e=>e.style.backgroundImage='url('+IMG[e.dataset.bg]+')');
-IMG.forEach((s,i)=>{const im=document.createElement('img');im.src=s;im.loading='lazy';im.alt='עבודה של נעה';im.onclick=()=>{$('lb').firstChild.src=s;$('lb').classList.add('on')};$('gal').appendChild(im)});
 $('lb').onclick=()=>$('lb').classList.remove('on');
 (()=>{const b=$('burger'),m=$('mnav'),links=m.querySelectorAll('a');
 const set=o=>{m.classList.toggle('open',o);b.setAttribute('aria-expanded',o);b.setAttribute('aria-label',o?'סגירת תפריט':'פתיחת תפריט');links.forEach(a=>a.tabIndex=o?0:-1)};
@@ -83,10 +93,10 @@ links.forEach(a=>a.addEventListener('click',()=>set(false)));
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&m.classList.contains('open')){set(false);b.focus()}});
 document.addEventListener('click',e=>{if(m.classList.contains('open')&&!m.contains(e.target)&&!b.contains(e.target))set(false)});})();
 (()=>{const rm=matchMedia('(prefers-reduced-motion:reduce)').matches;
-const els=[...document.querySelectorAll('.title,.split>div:first-child,.sc,.about .wrap>*,.book,.gal-wrap,.faq')];
+const els=[...document.querySelectorAll('.title,.split>div:first-child,.about .wrap>*,.book,.faq')];
 if(!rm&&'IntersectionObserver' in window){els.forEach(e=>{e.classList.add('rv');e.style.transitionDelay=Math.min([...e.parentNode.children].indexOf(e),5)*.12+'s'});
 const io=new IntersectionObserver(es=>es.forEach(x=>{if(x.isIntersecting){const e=x.target;e.classList.add('in');io.unobserve(e);setTimeout(()=>{e.classList.remove('rv','in');e.style.transitionDelay=''},1600)}}),{threshold:.12});els.forEach(e=>io.observe(e))}
-const g=$('gal');document.querySelector('.gb-l').onclick=()=>g.scrollBy({left:-g.clientWidth*.8});document.querySelector('.gb-r').onclick=()=>g.scrollBy({left:g.clientWidth*.8})})();
+})();
 (async()=>{try{const c=window.claude&&await claude.use('db');if(c){db=c;c.collection('taken').onSnapshot(s=>{taken=new Set(s.docs.map(x=>x.id));renderSlots()},()=>{})}}catch(e){}})();
 
 /* מילים שקופצות פנימה בכותרות החלקים כשמגיעים אליהן */
@@ -95,7 +105,7 @@ const split=el=>{if(el.classList.contains('pw'))return;let i=0;
   [...el.childNodes].forEach(n=>{if(n.nodeType!==3)return;const f=document.createDocumentFragment();
     n.textContent.split(/(\s+)/).forEach(t=>{if(!t)return;if(/^\s+$/.test(t)){f.appendChild(document.createTextNode(t));return}
       const w=document.createElement('span');w.className='w';w.style.setProperty('--d',i++);w.textContent=t;f.appendChild(w)});
-    n.replaceWith(f)});el.classList.add('pw')};
+    n.replaceWith(f)});const inn=document.createElement('span');inn.className='pw-in';while(el.firstChild)inn.appendChild(el.firstChild);el.appendChild(inn);el.classList.add('pw')};
 const go=()=>{
   const hs=[...document.querySelectorAll('section h2')];hs.forEach(split);
   const io=new IntersectionObserver(es=>es.forEach(x=>{if(x.isIntersecting){x.target.classList.add('pop');io.unobserve(x.target)}}),{threshold:.3});
