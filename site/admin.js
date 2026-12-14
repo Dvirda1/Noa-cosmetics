@@ -55,7 +55,11 @@ async function boot(){
   if(m&&D&&!D.hasPw)pwSheet(true);
 }
 $('logout').onclick=async()=>{if(!confirm('לצאת מדף הניהול במכשיר הזה?'))return;try{await adm('logout')}catch(e){}store.del('noa_admin');S=null;loginView('יצאת. אפשר להיכנס שוב מתי שתרצי.')};
-$('refresh').onclick=()=>load();
+$('refresh').onclick=()=>location.reload();
+/* אפליקציה ששמורה במסך הבית: כשחוזרים אליה ויש גרסה חדשה של הדף, היא מתעדכנת לבד */
+(()=>{let tag=null;const get=()=>fetch(location.pathname,{method:'HEAD',cache:'no-store'}).then(r=>r.headers.get('etag')).catch(()=>null);
+get().then(t=>{tag=t});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState!=='visible')return;get().then(t=>{if(t&&tag&&t!==tag)location.reload();else if(t)tag=t})});})();
 const menuOpen=o=>{$('menu').hidden=!o;$('menubtn').setAttribute('aria-expanded',o)};
 $('menubtn').onclick=e=>{e.stopPropagation();menuOpen($('menu').hidden)};
 $('menu').addEventListener('click',()=>menuOpen(false));
