@@ -2,6 +2,7 @@
 <html lang="he" dir="rtl">
 <head>
 <meta charset="utf-8">
+<meta name="color-scheme" content="light">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
@@ -16,9 +17,8 @@
 <meta name="theme-color" content="#f9f5ef">
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600&family=Heebo:wght@300;400;500;600&display=swap" rel="stylesheet">
 <style>
+:root{color-scheme:light}
 :root{--bg:#f9f5ef;--card:#fffdf9;--ink:#2a2320;--muted:#6b5b4e;--accent:#b39363;--on:#2a2320;--pink:#efe3cf;--line:#e7dccb;--gg:linear-gradient(135deg,#dcc59a,#b39363);--ok:#4f7d5c;--okbg:#e7f0e9;--bad:#a34a3f;--badbg:#f6e3df;--off:#efe9e5}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#1f1b1a;--card:#2d2826;--ink:#f3ebe6;--muted:#c0b0a8;--accent:#c9a79a;--on:#2a1f1b;--pink:#4a3b3a;--line:#443b38;--ok:#8fc29c;--okbg:#26332a;--bad:#e59a8f;--badbg:#3d2724;--off:#2a2523}}
-:root[data-theme="dark"]{color-scheme:dark;--bg:#1f1b1a;--card:#2d2826;--ink:#f3ebe6;--muted:#c0b0a8;--accent:#c9a79a;--on:#2a1f1b;--pink:#4a3b3a;--line:#443b38;--ok:#8fc29c;--okbg:#26332a;--bad:#e59a8f;--badbg:#3d2724;--off:#2a2523}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{max-width:100%;overflow-x:hidden}
 @supports (overflow:clip){html,body{overflow-x:clip}}
@@ -104,7 +104,6 @@ main{max-width:640px;margin:0 auto;padding:14px 16px calc(40px + env(safe-area-i
 .sethead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:4px 0 12px}
 .sethead h2{margin:0;font-size:1.15rem;font-weight:600}
 .btn:not(.ghost):not(.thx):not(.danger){background:var(--gg,var(--accent))}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .btn:not(.ghost):not(.thx):not(.danger){background:var(--accent)}}
 </style>
 </head>
 <body>
