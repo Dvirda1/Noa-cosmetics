@@ -6,7 +6,7 @@
   "display": "standalone",
   "dir": "rtl",
   "lang": "he",
-  "background_color": "#fbeaee",
-  "theme_color": "#fbeaee",
+  "background_color": "#fffbfb",
+  "theme_color": "#fffbfb",
   "icons": [{ "src": "/apple-touch-icon.png", "sizes": "180x180", "type": "image/png" }]
 }
