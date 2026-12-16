@@ -402,6 +402,28 @@ nav .btn{background:var(--gg)!important;color:#2a2320!important;border:0!importa
 .mnav{background:#fcf3ef!important}
 .mnav a{border-bottom-color:#eee2cf!important}
 .mnav a:hover,.mnav a:focus-visible{color:#a9833f!important}
+
+/* ===== מסך ראשי: תמונת מטופלת בצד, רקע כהה ===== */
+.hero-photo{display:none;position:absolute;pointer-events:none;background:url(images/img06.jpg) 58% 48%/cover no-repeat}
+.hero.hp-side{position:relative!important;isolation:isolate;min-height:min(620px,calc(100vh - 70px))!important;display:flex!important;align-items:center;background:radial-gradient(ellipse at 85% 30%,#5e4a40 0%,#43342d 55%,#2f2420 100%)!important;color:#f6ece4!important}
+.hero.hp-side::before{z-index:-1;background:radial-gradient(ellipse at center,rgba(220,197,154,.16),transparent 65%)}
+.hero.hp-side .hero-photo{display:block;z-index:-1;top:0;bottom:0;left:0;width:58%;-webkit-mask-image:linear-gradient(to left,transparent 0,#000 42%);mask-image:linear-gradient(to left,transparent 0,#000 42%)}
+.hero.hp-side .hero-art{display:none!important}
+.hero.hp-side .hero-in{grid-template-columns:1fr;width:100%}
+.hero.hp-side .hero-txt{max-width:46%}
+.hero.hp-side .hero-txt .badge{background:rgba(255,255,255,.08)!important;border-color:rgba(220,197,154,.55)!important;color:#ead9bd!important}
+.hero.hp-side .hero-txt p[data-c="hero_sub"]{color:#f3e6d6!important}
+.hero.hp-side .btn.ghost{background:rgba(255,255,255,.06)!important;border:1px solid rgba(234,217,189,.7)!important;color:#f6ece4!important;box-shadow:none!important}
+.hero.hp-side .btn.ghost:hover{background:rgba(255,255,255,.14)!important}
+@media(max-width:820px){
+ .hero.hp-side{min-height:0!important;padding:0!important}
+ .hero.hp-side .hero-photo{width:72%;background-position:62% 45%;-webkit-mask-image:linear-gradient(to left,transparent 0,rgba(0,0,0,.6) 30%,#000 60%);mask-image:linear-gradient(to left,transparent 0,rgba(0,0,0,.6) 30%,#000 60%)}
+ .hero.hp-side .hero-txt{max-width:62%;margin-right:0!important;align-items:flex-start!important;text-align:right!important;padding:90px 0 100px!important}
+ .hero.hp-side .hero-txt p[data-c="hero_sub"]{font-size:1.15rem!important;line-height:1.7;text-shadow:0 1px 10px rgba(0,0,0,.35)}
+ .hero.hp-side .hero-btns{flex-direction:column;align-items:stretch;justify-content:flex-start;width:100%}
+ .hero.hp-side .hero-btns .btn{text-align:center;padding:12px 14px!important;font-size:.95rem!important}
+ .hero.hp-side .hero-txt .badge{font-size:.82rem!important;line-height:1.5}
+}
 </style>
 </head>
 <body>
@@ -415,7 +437,7 @@ nav .btn{background:var(--gg)!important;color:#2a2320!important;border:0!importa
 <a href="#top">בית</a><a href="#services">הטיפולים בקליניקה</a><a href="#about">נעים להכיר</a><a href="#faq">שאלות נפוצות</a><a href="#book">הזמנת תור</a><a href="#contact">צור קשר</a>
 </div></div></nav>
 
-<header class="hero" id="top"><div class="wrap hero-in">
+<header class="hero hp-side" id="top"><div class="hero-photo" aria-hidden="true"></div><div class="wrap hero-in">
 <div class="hero-txt">
 <span class="badge">עיצוב גבות והרמת ריסים · שדרות</span>
 <h1 class="sr-only">Noa Cosmetics – עיצוב גבות והרמת ריסים בשדרות</h1>
@@ -499,6 +521,6 @@ nav .btn{background:var(--gg)!important;color:#2a2320!important;border:0!importa
 <div class="credit">נבנה ועוצב ע״י <a href="https://wa.me/972556654987?text=%D7%94%D7%99%D7%99%20%D7%93%D7%91%D7%99%D7%A8%21%20%D7%A8%D7%90%D7%99%D7%AA%D7%99%20%D7%90%D7%AA%20%D7%94%D7%90%D7%AA%D7%A8%20%D7%A9%D7%9C%20Noa%20Cosmetics%20%D7%95%D7%90%D7%A0%D7%99%20%D7%A8%D7%95%D7%A6%D7%94%20%D7%92%D7%9D%20%D7%90%D7%AA%D7%A8%20%D7%9B%D7%96%D7%94%20%F0%9F%98%8A%20%D7%90%D7%A4%D7%A9%D7%A8%20%D7%9C%D7%A9%D7%9E%D7%95%D7%A2%20%D7%A4%D7%A8%D7%98%D7%99%D7%9D%3F" target="_blank" rel="noopener" aria-label="דביר דהרי – רוצים אתר כזה? שלחו הודעה בוואטסאפ">דביר דהרי</a></div>
 </footer>
 
-<script src="app.js?v=18"></script>
+<script src="app.js?v=20"></script>
 </body>
 </html>
