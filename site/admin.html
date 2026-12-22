@@ -14,11 +14,11 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="ניהול נעה">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="theme-color" content="#fffbfb">
+<meta name="theme-color" content="#3d0c1b">
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600&family=Heebo:wght@300;400;500;600&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light}
-:root{--bg:#fffbfb;--card:#ffffff;--ink:#2a2320;--muted:#6b5b4e;--accent:#b39363;--on:#2a2320;--pink:#eed6cd;--line:#eadcc4;--gg:linear-gradient(135deg,#dcc59a,#b39363);--ok:#4f7d5c;--okbg:#e7f0e9;--bad:#a34a3f;--badbg:#f6e3df;--off:#f7e7e1}
+:root{--bg:#f8eee8;--card:#ffffff;--ink:#3d0c1b;--muted:#7d5560;--accent:#3d0c1b;--on:#f8eee8;--pink:#e9c3b0;--line:#e6cfc4;--gg:linear-gradient(135deg,#5a1a2d,#3d0c1b);--ok:#3f6e4d;--okbg:#e4eee6;--bad:#a8322f;--badbg:#f6dcd8;--off:#f3ddd3}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{max-width:100%;overflow-x:hidden}
 @supports (overflow:clip){html,body{overflow-x:clip}}
@@ -80,7 +80,7 @@ main{max-width:640px;margin:0 auto;padding:14px 16px calc(40px + env(safe-area-i
 .field span{display:block;font-size:.85rem;color:var(--muted);margin-bottom:4px}
 .field textarea{width:100%;border:1px solid var(--line);background:var(--bg);border-radius:12px;padding:12px;font:inherit;color:inherit;resize:vertical;line-height:1.5}
 .field input,.field select{width:100%;border:1px solid var(--line);background:var(--bg);border-radius:12px;padding:12px;min-height:46px}
-.sheet{position:fixed;inset:0;background:rgba(30,20,15,.45);display:none;align-items:flex-end;justify-content:center;z-index:20}
+.sheet{position:fixed;inset:0;background:rgba(46,8,20,.5);display:none;align-items:flex-end;justify-content:center;z-index:20}
 .sheet.on{display:flex}
 .sheet .in{background:var(--card);width:100%;max-width:520px;border-radius:20px 20px 0 0;padding:20px 16px calc(20px + env(safe-area-inset-bottom));max-height:90vh;overflow:auto}
 .sheet h3{margin:0 0 6px;font-size:1.1rem}
@@ -104,10 +104,14 @@ main{max-width:640px;margin:0 auto;padding:14px 16px calc(40px + env(safe-area-i
 .sethead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:4px 0 12px}
 .sethead h2{margin:0;font-size:1.15rem;font-weight:600}
 .btn:not(.ghost):not(.thx):not(.danger){background:var(--gg,var(--accent))}
+.top{background:#3d0c1b;border-bottom-color:rgba(226,196,141,.35);color:#f8eee8}
+.top .t small{color:#e2c48d}
+.top>.btn.ghost,.top .mwrap>.btn.ghost{color:#f8eee8;border-color:rgba(226,196,141,.45)}
+.top .menu{color:var(--ink)}
 </style>
 </head>
 <body>
-<div class="top" id="top" hidden><img src="logo-mark.svg" alt=""><div class="t">NOA COSMETICS<small>דף הניהול</small></div><div class="mwrap"><button class="btn ghost sm gear" id="menubtn" aria-label="הגדרות" aria-haspopup="true" aria-expanded="false"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
+<div class="top" id="top" hidden><img src="logo-mark-light.svg?v=1" alt=""><div class="t">NOA COSMETICS<small>דף הניהול</small></div><div class="mwrap"><button class="btn ghost sm gear" id="menubtn" aria-label="הגדרות" aria-haspopup="true" aria-expanded="false"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
 <div class="menu" id="menu" role="menu" hidden><button role="menuitem" id="setbtn">✏️ עריכת האתר</button><button role="menuitem" id="refresh">🔄 רענון</button><button role="menuitem" id="pwbtn">🔐 החלפת סיסמה</button><button role="menuitem" id="logout" class="bad">🚪 יציאה מהמערכת</button></div></div></div>
 <main id="app"></main>
 <div class="sheet" id="sheet" role="dialog" aria-modal="true"><div class="in" id="sheetIn"></div></div>

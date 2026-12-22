@@ -113,3 +113,9 @@ const go=()=>{
   hs.forEach(e=>io.observe(e));
   setTimeout(()=>document.querySelectorAll('.pw').forEach(e=>{if(!e.classList.contains('pop')&&e.getBoundingClientRect().top<innerHeight)e.classList.add('pop')}),2500)};
 Promise.race([contentReady,new Promise(r=>setTimeout(r,1500))]).then(go,go)})();
+
+/* הפס העליון שקוף מעל התמונה הראשית, ונצבע ביין מרגע שמגיעים לטיפולים */
+(()=>{const nav=document.querySelector('nav'),ph=document.querySelector('.hero-photo')||document.getElementById('services');if(!nav||!ph)return;
+const upd=()=>{nav.classList.toggle('solid',ph.getBoundingClientRect().bottom<=nav.getBoundingClientRect().bottom+6)};
+upd();addEventListener('scroll',upd,{passive:true});addEventListener('resize',upd);
+nav.addEventListener('click',()=>setTimeout(upd,0))})();

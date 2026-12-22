@@ -34,3 +34,5 @@ After making a change the user asked for:
 - Apps Script: main deployment is on v17 (Fridays + thanks); the 3 old deployments are still on v16.
 - Admin login lasts 180 days per device and renews itself on use (`authed()` in `api/index.js`); deploys never log anyone out. An iPhone home-screen app keeps its own login, separate from Safari. With a password set, log in with email + password — "שכחתי סיסמה" is only for a forgotten password.
 - Local previews: open them in a NEW browser tab, never in the tab where the user is logged in to the live admin.
+
+- Legal (added 2026-12-17): accessibility.html (IS 5568 AA statement, contact = business owner) and privacy.html, linked from the footer; privacy note under forms; "skip to content" link and <main id="main">. Keep these on every change. Not lawyer-reviewed.
