@@ -706,6 +706,10 @@ html.wine body #services .sc:active{transform:scale(.96)!important}
 html.wine body #services .sc:focus-visible{outline:2px solid #8c4456!important;outline-offset:4px!important}
 @media(max-width:860px){html.wine body #services .cards{grid-template-columns:repeat(2,1fr)!important;gap:12px!important}html.wine body #services .sc,html.wine body #services .sc.open{min-height:58px!important}html.wine body #services .sc .cap b{font-size:1.1rem!important}}
 @media(prefers-reduced-motion:reduce){html.wine body #services .sc,html.wine body #services .sc::before,html.wine body #services .sc::after{transition:none!important}}
+/* ===== הכותרת מתחת לתמונה: בלי מסגרת, גדולה, עם פס זהב אנכי לפני שדרות ===== */
+html.wine body .hero.hp-top .hero-txt p.hero-title{display:flex;align-items:center;justify-content:center;gap:.5em;white-space:nowrap;margin:0 0 20px!important;font-size:clamp(1.15rem,5.7vw,1.6rem)!important;font-weight:500!important;line-height:1.25!important;color:#f0d9a6!important;letter-spacing:0!important}
+.hero-title i{flex:none;width:2px;height:1.05em;border-radius:2px;background:#c69a55}
+@media(min-width:861px){html.wine body .hero.hp-top .hero-txt p.hero-title{font-size:2.5rem!important;margin-bottom:26px!important}}
 </style>
 </head>
 <body>
@@ -723,7 +727,7 @@ html.wine body #services .sc:focus-visible{outline:2px solid #8c4456!important;o
 <main id="main" tabindex="-1">
 <header class="hero hp-top" id="top"><div class="hero-photo" aria-hidden="true"></div><div class="wrap hero-in">
 <div class="hero-txt">
-<span class="badge">עיצוב גבות והרמת ריסים · שדרות</span>
+<p class="hero-title"><span>עיצוב גבות והרמת ריסים</span><i aria-hidden="true"></i><span>שדרות</span></p>
 <h1 class="sr-only">Noa Cosmetics – עיצוב גבות והרמת ריסים בשדרות</h1>
 
 <div class="hero-btns"><a class="btn" href="#book">לקביעת תור</a><a class="btn ghost" href="#services">לטיפולים בקליניקה ←</a></div>
