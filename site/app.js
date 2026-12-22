@@ -120,7 +120,7 @@ const upd=()=>{nav.classList.toggle('solid',ph.getBoundingClientRect().bottom<=n
 upd();addEventListener('scroll',upd,{passive:true});addEventListener('resize',upd);
 nav.addEventListener('click',()=>setTimeout(upd,0))})();
 
-/* מה אומרים עליי: מוצג רק כשהוזנו ביקורות בדף הניהול. במחשב של הפיתוח בלבד מוצגות דוגמאות מקובץ שלא עולה לאתר */
+/* מה אומרים עליי: הביקורות מוזנות בדף הניהול. בתצוגה מקומית עם ‎?demo מוצגות דוגמאות מקובץ שלא עולה לאתר */
 (()=>{const sec=$('reviews'),box=$('rvs');if(!sec||!box)return;
 const STAR='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.2l3 6.3 6.8.9-5 4.8 1.3 6.8L12 17.6 5.9 21l1.3-6.8-5-4.8 6.8-.9z"/></svg>';
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x)e.textContent=x;return e};
@@ -142,6 +142,12 @@ const slide=()=>{const cards=[...box.children],nav=$('rvnav'),[prev,next]=nav.qu
   const end=e=>{if(x0===null)return;const dx=e.clientX-x0;x0=null;paint();go(cur===i0&&Math.abs(dx)>50?i0+(dx>0?1:-1):cur);setTimeout(()=>box.classList.remove('drag'),calm?0:450)};
   box.addEventListener('pointerup',end);box.addEventListener('pointercancel',end);
   go(innerWidth>700&&cards.length>2?1:0,false);paint()};
+/* עד שיש ביקורות אמיתיות: כרטיס שמזמין לכתוב ביקורת בוואטסאפ */
+const invite=()=>{const f=el('div','rvc rv-inv'),st=el('div','stars'),a=el('a','btn','כתיבת ביקורת בוואטסאפ');st.setAttribute('aria-hidden','true');st.innerHTML=STAR.repeat(5);
+  a.href='https://wa.me/'+WA+'?text='+encodeURIComponent('היי נעה 💗 הייתי אצלך ורציתי לכתוב לך ביקורת: ');a.target='_blank';a.rel='noopener';
+  f.append(st,el('h3','','היית אצלי?'),el('p','','אשמח לשמוע איך היה. כמה מילים ממך יעזרו גם ללקוחות הבאות.'),a,el('small','','הביקורת תופיע כאן רק באישור שלך'));
+  box.replaceWith(f);$('rvnav').remove();const e=sec.querySelector('.ey span');if(e)e.textContent='ספרי לי איך היה';
+  sec.hidden=false;document.querySelectorAll('.rv-link').forEach(x=>{x.hidden=false})};
 const draw=(list,demo)=>{if(!list.length)return;box.replaceChildren(...list.map(r=>{
   const [name,svc]=String(r.name).split(/\s*[|·]\s*/),f=el('figure','rvc');f.setAttribute('role','listitem');
   const st=el('div','stars');st.setAttribute('role','img');st.setAttribute('aria-label','5 מתוך 5 כוכבים');st.innerHTML=STAR.repeat(5);
@@ -151,7 +157,8 @@ const draw=(list,demo)=>{if(!list.length)return;box.replaceChildren(...list.map(
   sec.hidden=false;document.querySelectorAll('.rv-link').forEach(a=>{a.hidden=false});slide()};
 contentReady.then(async()=>{const list=[1,2,3,4,5,6].map(n=>({name:(CFG['review'+n+'_name']||'').trim(),text:(CFG['review'+n+'_text']||'').trim()})).filter(r=>r.name&&r.text);
   if(list.length)return draw(list);
-  if(/^(localhost|127\.0\.0\.1)$/.test(location.hostname))try{draw(await(await fetch('reviews-demo.json')).json(),true)}catch(e){}})})();
+  if(/^(localhost|127\.0\.0\.1)$/.test(location.hostname)&&/[?&]demo/.test(location.search))try{return draw(await(await fetch('reviews-demo.json')).json(),true)}catch(e){}
+  invite()})})();
 
 /* כותרות המשנה בזהב נפתחות מהאמצע כשמגיעים אליהן */
 (()=>{if(matchMedia('(prefers-reduced-motion:reduce)').matches||!('IntersectionObserver' in window))return;
