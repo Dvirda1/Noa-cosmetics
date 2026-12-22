@@ -119,3 +119,53 @@ Promise.race([contentReady,new Promise(r=>setTimeout(r,1500))]).then(go,go)})();
 const upd=()=>{nav.classList.toggle('solid',ph.getBoundingClientRect().bottom<=nav.getBoundingClientRect().bottom+6)};
 upd();addEventListener('scroll',upd,{passive:true});addEventListener('resize',upd);
 nav.addEventListener('click',()=>setTimeout(upd,0))})();
+
+/* מה אומרים עליי: מוצג רק כשהוזנו ביקורות בדף הניהול. במחשב של הפיתוח בלבד מוצגות דוגמאות מקובץ שלא עולה לאתר */
+(()=>{const sec=$('reviews'),box=$('rvs');if(!sec||!box)return;
+const STAR='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.2l3 6.3 6.8.9-5 4.8 1.3 6.8L12 17.6 5.9 21l1.3-6.8-5-4.8 6.8-.9z"/></svg>';
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x)e.textContent=x;return e};
+/* שורה אחת נגללת: הביקורת שבאמצע גדולה וברורה, והשכנות קטנות ודהויות */
+const slide=()=>{const cards=[...box.children],nav=$('rvnav'),[prev,next]=nav.querySelectorAll('.ar'),dots=nav.querySelector('.dots');
+  const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;let cur=0,raf=0;
+  nav.hidden=cards.length<2;nav.style.display=nav.hidden?'none':'';dots.replaceChildren(...cards.map(()=>el('i')));
+  const mid=e=>{const r=e.getBoundingClientRect();return r.left+r.width/2};
+  const go=(i,smooth=true)=>{const c=cards[Math.max(0,Math.min(cards.length-1,i))];box.scrollBy({left:mid(c)-mid(box),behavior:smooth&&!calm?'smooth':'instant'})};
+  const paint=()=>{raf=0;const m=mid(box),w=cards[0].offsetWidth+18;let best=1e9;cards.forEach((c,i)=>{const d=Math.abs(mid(c)-m);if(d<best){best=d;cur=i}c.style.setProperty('--k',Math.max(0,1-d/w).toFixed(3))});
+    [...dots.children].forEach((d,i)=>d.classList.toggle('on',i===cur));prev.disabled=cur===0;next.disabled=cur===cards.length-1};
+  const ask=()=>{if(!raf)raf=requestAnimationFrame(paint)};
+  box.addEventListener('scroll',ask,{passive:true});addEventListener('resize',ask);
+  prev.onclick=()=>go(cur-1);next.onclick=()=>go(cur+1);
+  box.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'){e.preventDefault();go(cur+1)}if(e.key==='ArrowRight'){e.preventDefault();go(cur-1)}});
+  let x0=null,s0=0,i0=0;
+  box.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse'||e.button)return;x0=e.clientX;s0=box.scrollLeft;i0=cur;box.classList.add('drag');box.setPointerCapture(e.pointerId)});
+  box.addEventListener('pointermove',e=>{if(x0!==null)box.scrollLeft=s0-(e.clientX-x0)});
+  const end=e=>{if(x0===null)return;const dx=e.clientX-x0;x0=null;paint();go(cur===i0&&Math.abs(dx)>50?i0+(dx>0?1:-1):cur);setTimeout(()=>box.classList.remove('drag'),calm?0:450)};
+  box.addEventListener('pointerup',end);box.addEventListener('pointercancel',end);
+  go(innerWidth>700&&cards.length>2?1:0,false);paint()};
+const draw=(list,demo)=>{if(!list.length)return;box.replaceChildren(...list.map(r=>{
+  const [name,svc]=String(r.name).split(/\s*[|·]\s*/),f=el('figure','rvc');f.setAttribute('role','listitem');
+  const st=el('div','stars');st.setAttribute('role','img');st.setAttribute('aria-label','5 מתוך 5 כוכבים');st.innerHTML=STAR.repeat(5);
+  const cap=el('figcaption'),av=el('span','av',name.trim().charAt(0)),who=el('span');av.setAttribute('aria-hidden','true');
+  who.append(el('b','',name));if(svc)who.append(el('small','',svc));cap.append(av,who);
+  f.append(st,el('blockquote','',r.text),cap);if(demo)f.append(el('span','demo','דוגמה'));return f}));
+  sec.hidden=false;document.querySelectorAll('.rv-link').forEach(a=>{a.hidden=false});slide()};
+contentReady.then(async()=>{const list=[1,2,3,4,5,6].map(n=>({name:(CFG['review'+n+'_name']||'').trim(),text:(CFG['review'+n+'_text']||'').trim()})).filter(r=>r.name&&r.text);
+  if(list.length)return draw(list);
+  if(/^(localhost|127\.0\.0\.1)$/.test(location.hostname))try{draw(await(await fetch('reviews-demo.json')).json(),true)}catch(e){}})})();
+
+/* כותרות המשנה בזהב נפתחות מהאמצע כשמגיעים אליהן */
+(()=>{if(matchMedia('(prefers-reduced-motion:reduce)').matches||!('IntersectionObserver' in window))return;
+const io=new IntersectionObserver(es=>es.forEach(x=>{if(x.isIntersecting){io.unobserve(x.target);setTimeout(()=>x.target.classList.remove('shut'),150)}}),{threshold:.6});
+document.querySelectorAll('.ey').forEach(e=>{e.classList.add('shut');io.observe(e)})})();
+
+/* שאלות נפוצות: אחרי 5 שאלות, השאר מאחורי כפתור */
+(()=>{const f=document.querySelector('.faq');if(!f)return;const rest=[...f.querySelectorAll('details')].slice(5);if(rest.length<2)return;
+const w=document.createElement('div'),inn=document.createElement('div'),b=document.createElement('button'),t=document.createElement('span');
+w.className='faq-more';w.id='faq-more';w.append(inn);rest.forEach((d,i)=>{d.style.setProperty('--i',i);inn.append(d)});
+b.type='button';b.className='faq-btn';b.setAttribute('aria-controls','faq-more');b.append(t);b.insertAdjacentHTML('beforeend','<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg>');
+let tm;const set=o=>{clearTimeout(tm);b.setAttribute('aria-expanded',o);t.textContent=o?'פחות שאלות':'שאלות נוספות';
+  if(o)tm=setTimeout(()=>w.classList.add('done'),650);else{w.classList.remove('done');rest.forEach(d=>{d.open=false})}
+  w.classList.toggle('open',o)};
+b.onclick=()=>{const o=b.getAttribute('aria-expanded')!=='true';set(o);
+  if(!o)f.querySelectorAll('details')[3].scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})};
+set(false);f.append(w,b)})();

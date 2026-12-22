@@ -36,3 +36,4 @@ After making a change the user asked for:
 - Local previews: open them in a NEW browser tab, never in the tab where the user is logged in to the live admin.
 
 - Legal (added 2026-12-17): accessibility.html (IS 5568 AA statement, contact = business owner) and privacy.html, linked from the footer; privacy note under forms; "skip to content" link and <main id="main">. Keep these on every change. Not lawyer-reviewed.
+- Reviews ("מה אומרים עליי", 2026-12-22): entered in the admin settings as `review1..6_name` ("שם · טיפול") and `review1..6_text`; the section and its menu links stay hidden until one real review exists. Sample reviews live only in the git-ignored `site/reviews-demo.json` and show only on localhost. Never publish invented reviews.
