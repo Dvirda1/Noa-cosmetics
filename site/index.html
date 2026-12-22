@@ -637,7 +637,7 @@ html.wine body #reviews h2{color:#3d0c1b!important}
 .rvs .rvc{flex:0 0 var(--cw);scroll-snap-align:center;--k:0;transform:scale(calc(.88 + .12*var(--k)));opacity:calc(.45 + .55*var(--k))}
 .rvnav{display:flex;align-items:center;justify-content:center;gap:18px}
 .rvnav .ar{width:44px;height:44px;border-radius:50%;border:1px solid rgba(61,12,27,.25);background:#fff;color:#3d0c1b;cursor:pointer;display:grid;place-items:center;transition:background .2s,color .2s,opacity .2s}
-.rvnav .ar:hover:not(:disabled){background:#3d0c1b;color:#f8eee8}
+@media(hover:hover){.rvnav .ar:hover:not(:disabled){background:#3d0c1b;color:#f8eee8}}
 .rvnav .ar:disabled{opacity:.35;cursor:default}
 .rvnav .ar svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .rvnav .dots{display:flex;gap:7px}
@@ -679,7 +679,7 @@ html.wine body .faq summary::after{content:''!important;width:28px;height:28px;b
 .faq-more details{opacity:0;transform:translateY(-14px);transition:opacity .45s,transform .45s cubic-bezier(.2,.7,.2,1)!important}
 .faq-more.open details{opacity:1;transform:none;transition-delay:calc(.12s + var(--i)*.08s)!important}
 .faq-btn{justify-self:center;margin-top:14px;display:inline-flex;align-items:center;gap:10px;min-height:46px;padding:10px 24px;border-radius:999px;border:1px solid #3d0c1b;background:transparent;color:#3d0c1b;font:600 1rem Heebo,Arial,sans-serif;cursor:pointer;transition:background .25s,color .25s}
-.faq-btn:hover{background:#3d0c1b;color:#f8eee8}
+@media(hover:hover){.faq-btn:hover{background:#3d0c1b;color:#f8eee8}}
 .faq-btn:focus-visible{outline:2px solid #8c4456;outline-offset:3px}
 .faq-btn svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;transition:transform .4s}
 .faq-btn[aria-expanded=true] svg{transform:rotate(180deg)}
@@ -713,6 +713,10 @@ html.wine body .hero.hp-top .hero-txt p.hero-title{display:flex;align-items:cent
 /* ===== המעבר מהתמונה לבורדו: קצר ורך, בלי קו בהתחלה ובסוף ===== */
 html body .hero.hp-top .hero-photo{--fd:56px;-webkit-mask-image:linear-gradient(to bottom,rgba(0,0,0,1) calc(100% - var(--fd)*1),rgba(0,0,0,0.93) calc(100% - var(--fd)*0.85),rgba(0,0,0,0.79) calc(100% - var(--fd)*0.7),rgba(0,0,0,0.6) calc(100% - var(--fd)*0.54),rgba(0,0,0,0.4) calc(100% - var(--fd)*0.4),rgba(0,0,0,0.21) calc(100% - var(--fd)*0.26),rgba(0,0,0,0.07) calc(100% - var(--fd)*0.13),rgba(0,0,0,0) calc(100% - var(--fd)*0))!important;mask-image:linear-gradient(to bottom,rgba(0,0,0,1) calc(100% - var(--fd)*1),rgba(0,0,0,0.93) calc(100% - var(--fd)*0.85),rgba(0,0,0,0.79) calc(100% - var(--fd)*0.7),rgba(0,0,0,0.6) calc(100% - var(--fd)*0.54),rgba(0,0,0,0.4) calc(100% - var(--fd)*0.4),rgba(0,0,0,0.21) calc(100% - var(--fd)*0.26),rgba(0,0,0,0.07) calc(100% - var(--fd)*0.13),rgba(0,0,0,0) calc(100% - var(--fd)*0))!important}
 @media(max-width:860px){html body .hero.hp-top .hero-photo{--fd:42px}}
+/* ===== בלי הבהוב כהה בנגיעה בטלפון, ושאלות שנפתחות ונסגרות בתנועה חלקה ===== */
+html,html *{-webkit-tap-highlight-color:transparent}
+summary,button,.btn,.sc{touch-action:manipulation;-webkit-user-select:none;user-select:none}
+html.wine body .faq details.closing summary::after{transform:none}
 </style>
 </head>
 <body>
@@ -820,6 +824,6 @@ html body .hero.hp-top .hero-photo{--fd:56px;-webkit-mask-image:linear-gradient(
 <div class="credit">נבנה ועוצב ע״י <a href="https://wa.me/972556654987?text=%D7%94%D7%99%D7%99%20%D7%93%D7%91%D7%99%D7%A8%21%20%D7%A8%D7%90%D7%99%D7%AA%D7%99%20%D7%90%D7%AA%20%D7%94%D7%90%D7%AA%D7%A8%20%D7%A9%D7%9C%20Noa%20Cosmetics%20%D7%95%D7%90%D7%A0%D7%99%20%D7%A8%D7%95%D7%A6%D7%94%20%D7%92%D7%9D%20%D7%90%D7%AA%D7%A8%20%D7%9B%D7%96%D7%94%20%F0%9F%98%8A%20%D7%90%D7%A4%D7%A9%D7%A8%20%D7%9C%D7%A9%D7%9E%D7%95%D7%A2%20%D7%A4%D7%A8%D7%98%D7%99%D7%9D%3F" target="_blank" rel="noopener" aria-label="דביר דהרי – רוצים אתר כזה? שלחו הודעה בוואטסאפ">דביר דהרי</a></div>
 </footer>
 
-<script src="app.js?v=29"></script>
+<script src="app.js?v=37"></script>
 </body>
 </html>

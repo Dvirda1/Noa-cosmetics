@@ -176,3 +176,12 @@ let tm;const set=o=>{clearTimeout(tm);b.setAttribute('aria-expanded',o);t.textCo
 b.onclick=()=>{const o=b.getAttribute('aria-expanded')!=='true';set(o);
   if(!o)f.querySelectorAll('details')[3].scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})};
 set(false);f.append(w,b)})();
+// שאלות נפוצות: פתיחה וסגירה בתנועה חלקה
+(()=>{const calm=matchMedia('(prefers-reduced-motion:reduce)');
+document.querySelectorAll('.faq details').forEach(d=>{const s=d.querySelector('summary');let an=null,target=d.open;
+s.addEventListener('click',e=>{if(calm.matches||!d.animate)return;e.preventDefault();
+const from=d.offsetHeight;if(an)an.cancel();else target=d.open;target=!target;
+d.classList.toggle('closing',!target);d.open=true;d.style.overflow='hidden';
+const edge=d.offsetHeight-d.clientHeight,to=target?d.offsetHeight:s.offsetHeight+edge;
+an=d.animate({height:[from+'px',to+'px']},{duration:target?380:300,easing:'cubic-bezier(.2,.7,.2,1)'});
+an.onfinish=()=>{d.open=target;d.classList.remove('closing');d.style.overflow='';an=null}})})})();
