@@ -710,6 +710,9 @@ html.wine body #services .sc:focus-visible{outline:2px solid #8c4456!important;o
 html.wine body .hero.hp-top .hero-txt p.hero-title{display:flex;align-items:center;justify-content:center;gap:.5em;white-space:nowrap;margin:0 0 20px!important;font-size:clamp(1.15rem,5.7vw,1.6rem)!important;font-weight:500!important;line-height:1.25!important;color:#f0d9a6!important;letter-spacing:0!important}
 .hero-title i{flex:none;width:2px;height:1.05em;border-radius:2px;background:#c69a55}
 @media(min-width:861px){html.wine body .hero.hp-top .hero-txt p.hero-title{font-size:2.5rem!important;margin-bottom:26px!important}}
+/* ===== המעבר מהתמונה לבורדו: קצר ורך, בלי קו בהתחלה ובסוף ===== */
+html body .hero.hp-top .hero-photo{--fd:56px;-webkit-mask-image:linear-gradient(to bottom,rgba(0,0,0,1) calc(100% - var(--fd)*1),rgba(0,0,0,0.93) calc(100% - var(--fd)*0.85),rgba(0,0,0,0.79) calc(100% - var(--fd)*0.7),rgba(0,0,0,0.6) calc(100% - var(--fd)*0.54),rgba(0,0,0,0.4) calc(100% - var(--fd)*0.4),rgba(0,0,0,0.21) calc(100% - var(--fd)*0.26),rgba(0,0,0,0.07) calc(100% - var(--fd)*0.13),rgba(0,0,0,0) calc(100% - var(--fd)*0))!important;mask-image:linear-gradient(to bottom,rgba(0,0,0,1) calc(100% - var(--fd)*1),rgba(0,0,0,0.93) calc(100% - var(--fd)*0.85),rgba(0,0,0,0.79) calc(100% - var(--fd)*0.7),rgba(0,0,0,0.6) calc(100% - var(--fd)*0.54),rgba(0,0,0,0.4) calc(100% - var(--fd)*0.4),rgba(0,0,0,0.21) calc(100% - var(--fd)*0.26),rgba(0,0,0,0.07) calc(100% - var(--fd)*0.13),rgba(0,0,0,0) calc(100% - var(--fd)*0))!important}
+@media(max-width:860px){html body .hero.hp-top .hero-photo{--fd:42px}}
 </style>
 </head>
 <body>
