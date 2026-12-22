@@ -459,7 +459,7 @@ nav{background:var(--nav)!important;border-bottom:1px solid rgba(220,197,154,.18
 .mnav a{color:var(--txt)!important;border-color:rgba(220,197,154,.15)!important}
 footer{background:var(--foot)!important;color:#f3e9dc!important}
 /* מסך ראשי: התמונה בחצי העליון ונמסה לרקע הכהה */
-.hero-photo{display:none;position:absolute;pointer-events:none;background:url(images/img09.jpg) 62% 42%/cover no-repeat}
+.hero-photo{display:none;position:absolute;pointer-events:none;background:url(images/img09.jpg?v=2) 62% 42%/cover no-repeat}
 .hero.hp-top{position:relative!important;isolation:isolate;padding:0 0 64px!important;background:transparent!important;color:var(--txt)!important}
 .hero.hp-top::before{display:none}
 .hero.hp-top .hero-photo{display:block;z-index:-1;top:0;left:0;right:0;height:min(500px,47vw);-webkit-mask-image:linear-gradient(to bottom,#000 74%,transparent 100%);mask-image:linear-gradient(to bottom,#000 74%,transparent 100%)}
@@ -710,13 +710,38 @@ html.wine body #services .sc:focus-visible{outline:2px solid #8c4456!important;o
 html.wine body .hero.hp-top .hero-txt p.hero-title{display:flex;align-items:center;justify-content:center;gap:.5em;white-space:nowrap;margin:0 0 20px!important;font-size:clamp(1.15rem,5.7vw,1.6rem)!important;font-weight:500!important;line-height:1.25!important;color:#f0d9a6!important;letter-spacing:0!important}
 .hero-title i{flex:none;width:2px;height:1.05em;border-radius:2px;background:#c69a55}
 @media(min-width:861px){html.wine body .hero.hp-top .hero-txt p.hero-title{font-size:2.5rem!important;margin-bottom:26px!important}}
-/* ===== המעבר מהתמונה לבורדו: קצר ורך, בלי קו בהתחלה ובסוף ===== */
-html body .hero.hp-top .hero-photo{--fd:56px;-webkit-mask-image:linear-gradient(to bottom,rgba(0,0,0,1) calc(100% - var(--fd)*1),rgba(0,0,0,0.93) calc(100% - var(--fd)*0.85),rgba(0,0,0,0.79) calc(100% - var(--fd)*0.7),rgba(0,0,0,0.6) calc(100% - var(--fd)*0.54),rgba(0,0,0,0.4) calc(100% - var(--fd)*0.4),rgba(0,0,0,0.21) calc(100% - var(--fd)*0.26),rgba(0,0,0,0.07) calc(100% - var(--fd)*0.13),rgba(0,0,0,0) calc(100% - var(--fd)*0))!important;mask-image:linear-gradient(to bottom,rgba(0,0,0,1) calc(100% - var(--fd)*1),rgba(0,0,0,0.93) calc(100% - var(--fd)*0.85),rgba(0,0,0,0.79) calc(100% - var(--fd)*0.7),rgba(0,0,0,0.6) calc(100% - var(--fd)*0.54),rgba(0,0,0,0.4) calc(100% - var(--fd)*0.4),rgba(0,0,0,0.21) calc(100% - var(--fd)*0.26),rgba(0,0,0,0.07) calc(100% - var(--fd)*0.13),rgba(0,0,0,0) calc(100% - var(--fd)*0))!important}
-@media(max-width:860px){html body .hero.hp-top .hero-photo{--fd:42px}}
 /* ===== בלי הבהוב כהה בנגיעה בטלפון, ושאלות שנפתחות ונסגרות בתנועה חלקה ===== */
 html,html *{-webkit-tap-highlight-color:transparent}
 summary,button,.btn,.sc{touch-action:manipulation;-webkit-user-select:none;user-select:none}
 html.wine body .faq details.closing summary::after{transform:none}
+/* ===== התמונה יורדת עד למטה, ובתחתית פס בורדו דק: גבול ישר מול השמנת, וטשטוש רק כלפי מעלה ===== */
+html.wine body header#top.hero{background:#3d0c1b!important;padding-bottom:0!important}
+html.wine body header#top.hero .hero-photo{height:auto!important;bottom:6px;background-position:50% 60%;-webkit-mask-image:none!important;mask-image:none!important}
+html.wine body header#top.hero::after{content:''!important;display:block!important;position:absolute;left:0;right:0;bottom:0;z-index:-1;pointer-events:none;--up:190px;height:calc(10px + var(--up));background:linear-gradient(to top,rgb(61,12,27) 10px,rgba(61,12,27,0.951) calc(10px + var(--up)*0.056),rgba(61,12,27,0.899) calc(10px + var(--up)*0.111),rgba(61,12,27,0.843) calc(10px + var(--up)*0.167),rgba(61,12,27,0.780) calc(10px + var(--up)*0.222),rgba(61,12,27,0.710) calc(10px + var(--up)*0.278),rgba(61,12,27,0.635) calc(10px + var(--up)*0.333),rgba(61,12,27,0.554) calc(10px + var(--up)*0.389),rgba(61,12,27,0.471) calc(10px + var(--up)*0.444),rgba(61,12,27,0.388) calc(10px + var(--up)*0.500),rgba(61,12,27,0.307) calc(10px + var(--up)*0.556),rgba(61,12,27,0.232) calc(10px + var(--up)*0.611),rgba(61,12,27,0.165) calc(10px + var(--up)*0.667),rgba(61,12,27,0.109) calc(10px + var(--up)*0.722),rgba(61,12,27,0.064) calc(10px + var(--up)*0.778),rgba(61,12,27,0.032) calc(10px + var(--up)*0.833),rgba(61,12,27,0.012) calc(10px + var(--up)*0.889),rgba(61,12,27,0.002) calc(10px + var(--up)*0.944),rgba(61,12,27,0.000) calc(10px + var(--up)*1.000))}
+html.wine body header#top.hero .hero-in{padding-top:calc(min(700px,58vw) - 12px)!important;padding-bottom:30px!important}
+/* אותו טשטוש גם בראש התמונה, מאחורי השם */
+html.wine body header#top.hero::before{content:''!important;display:block!important;position:absolute;inset:0 0 auto 0!important;width:auto!important;height:150px;z-index:0;opacity:1!important;transform:none!important;border-radius:0!important;filter:none!important;animation:none!important;pointer-events:none;background:linear-gradient(to bottom,rgba(61,12,27,0.880) 0.0%,rgba(61,12,27,0.830) 7.1%,rgba(61,12,27,0.774) 14.3%,rgba(61,12,27,0.709) 21.4%,rgba(61,12,27,0.631) 28.6%,rgba(61,12,27,0.543) 35.7%,rgba(61,12,27,0.449) 42.9%,rgba(61,12,27,0.352) 50.0%,rgba(61,12,27,0.259) 57.1%,rgba(61,12,27,0.175) 64.3%,rgba(61,12,27,0.105) 71.4%,rgba(61,12,27,0.053) 78.6%,rgba(61,12,27,0.019) 85.7%,rgba(61,12,27,0.004) 92.9%,rgba(61,12,27,0.000) 100.0%)}
+/* כותרת על רצועה רכה שנמוגה לצדדים, עם קו זהב דק מעל ומתחת: לא נראית כמו כפתור */
+html.wine body header#top.hero .hero-txt p.hero-title{position:relative;isolation:isolate;width:max-content;max-width:100%;margin:0 auto 24px!important;padding:.42em 0;font-size:2.3rem!important;text-shadow:0 1px 10px rgba(30,4,12,.45)!important}
+html.wine body header#top.hero .hero-title::before{content:'';--e:24%;position:absolute;z-index:-1;top:0;bottom:0;left:50%;width:min(100vw,900px);transform:translateX(-50%);background:linear-gradient(90deg,transparent,rgba(240,217,166,.85) var(--e),rgba(240,217,166,.85) calc(100% - var(--e)),transparent) top/100% 1px no-repeat,linear-gradient(90deg,transparent,rgba(240,217,166,.85) var(--e),rgba(240,217,166,.85) calc(100% - var(--e)),transparent) bottom/100% 1px no-repeat,linear-gradient(90deg,rgba(61,12,27,0),rgba(61,12,27,.3) calc(var(--e)*.4),rgba(61,12,27,.7) var(--e),rgba(61,12,27,.74) 50%,rgba(61,12,27,.7) calc(100% - var(--e)),rgba(61,12,27,.3) calc(100% - var(--e)*.4),rgba(61,12,27,0))}
+/* כפתורים באליפסה, כמו ארבעת הטיפולים */
+html.wine body header#top.hero .hero-btns{gap:14px!important}
+html.wine body header#top.hero .hero-btns .btn{position:relative;display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;min-width:236px;min-height:62px;padding:0 22px!important;border-radius:999px!important;border:1px solid rgba(61,12,27,.16)!important;font-size:1.12rem!important;font-weight:600!important;white-space:nowrap;box-shadow:0 5px 14px rgba(30,4,12,.26)!important;transition:transform .45s cubic-bezier(.2,1.3,.4,1),box-shadow .35s}
+html.wine body header#top.hero .hero-btns .btn:not(.ghost){background:linear-gradient(135deg,#5a1a2d,#3d0c1b)!important;color:#f8eee8!important}
+html.wine body header#top.hero .hero-btns .btn.ghost{background:#fff!important;color:#3d0c1b!important}
+html.wine body header#top.hero .hero-btns .btn::after{content:''!important;display:block!important;position:absolute;inset:4px;border-radius:999px;border:1px solid rgba(240,217,166,.7);pointer-events:none}
+html.wine body header#top.hero .hero-btns .btn.ghost::after{border-color:rgba(198,154,85,.75)}
+@media(hover:hover){html.wine body header#top.hero .hero-btns .btn:hover{transform:translateY(-3px);box-shadow:0 14px 30px rgba(30,4,12,.34)!important}}
+html.wine body header#top.hero .hero-btns .btn:active{transform:scale(.96)}
+html.wine body header#top.hero .hero-btns .btn:focus-visible{outline:2px solid #f0d9a6!important;outline-offset:3px!important}
+@media(max-width:860px){html.wine body header#top.hero .hero-photo{background-position:62% 42%}html.wine body header#top.hero::after{--up:140px}
+html.wine body header#top.hero .hero-in{padding-top:494px!important;padding-bottom:22px!important}
+html.wine body header#top.hero .hero-txt p.hero-title{font-size:clamp(1.1rem,5.9vw,1.7rem)!important;margin-bottom:18px!important}
+html.wine body header#top.hero .hero-title::before{--e:13%}html.wine body header#top.hero::before{height:112px}
+html.wine body header#top.hero .hero-btns{gap:12px!important;width:100%;max-width:460px;margin:0 auto}
+html.wine body header#top.hero .hero-btns .btn{flex:1 1 auto;min-width:0;min-height:56px;padding:0 15px!important;font-size:clamp(.8rem,3.9vw,1.05rem)!important}}
+html.wine body section#services{border-top:0!important;box-shadow:none!important}
+@media(prefers-reduced-motion:reduce){html.wine body header#top.hero .hero-btns .btn{transition:none}}
 </style>
 </head>
 <body>
