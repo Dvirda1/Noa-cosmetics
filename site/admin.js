@@ -66,6 +66,7 @@ $('menu').addEventListener('click',()=>menuOpen(false));
 document.addEventListener('click',e=>{if(!e.target.closest('.mwrap'))menuOpen(false)});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')menuOpen(false)});
 $('setbtn').onclick=()=>{if(!D)return;tab='set';render();scrollTo(0,0)};
+$('picbtn').onclick=()=>{if(!D)return;tab='pics';render();scrollTo(0,0)};
 $('pwbtn').onclick=()=>{if(D)pwSheet(!D.hasPw)};
 
 /* ---------- נתונים ---------- */
@@ -86,6 +87,7 @@ function render(){
   const ds=days();if(!sel)sel=dk(ds[0]);
   let h='<div class="tabs"><button data-t="day" class="'+(tab==='day'?'on':'')+'">לוח לפי ימים</button><button data-t="list" class="'+(tab==='list'?'on':'')+'">כל התורים ('+D.bookings.length+')</button></div>';
   if(tab==='set'){$('app').innerHTML='<div class="sethead"><h2>עריכת האתר</h2><button class="btn ghost sm" id="setback">→ חזרה לתורים</button></div><div id="setbox"><p class="empty">טוען…</p></div>';$('setback').onclick=()=>{tab='day';render();scrollTo(0,0)};return settings()}
+  if(tab==='pics'){$('app').innerHTML='<div class="sethead"><h2>תמונות באתר</h2><button class="btn ghost sm" id="setback">→ חזרה לתורים</button></div><div id="picbox"><p class="empty">טוען…</p></div>';$('setback').onclick=()=>{tab='day';render();scrollTo(0,0)};return pics()}
   if(tab==='list')h+=listHtml();else h+=dayHtml(ds);
   $('app').innerHTML=h;
   $('app').querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{tab=b.dataset.t;render()});
@@ -142,6 +144,68 @@ async function settings(){
     $('saveset').disabled=true;try{const r=await adm('setcontent',{values:v});if(r.ok){Object.assign(orig,v);toast('נשמר ✅ האתר יתעדכן תוך דקה');load()}else toast('לא הצלחנו לשמור')}catch(e){if(e.message!=='auth')toast('אין חיבור. נסי שוב.')}
     $('saveset').disabled=false};
 }
+
+/* ---------- תמונות באתר ---------- */
+let P=null,pbusy=false;
+const purl=id=>/^b\d+$/.test(id)?'images/img'+pad(id.slice(1))+'.jpg?v=2':API+'?action=photo&id='+id;
+const PERR={full:'יש כבר 24 תמונות בטיפול הזה. כדאי למחוק אחת קודם.',limit:'הועלו היום הרבה תמונות. אפשר להמשיך מחר.',file:'הקובץ הזה לא נפתח כתמונה.',changed:'הסדר השתנה ממכשיר אחר. נסי שוב.'};
+async function pics(){
+  try{const j=await adm('photos');if(!j.ok)throw new Error('bad');P=j.photos}catch(e){if(e.message!=='auth'&&$('picbox'))$('picbox').innerHTML='<p class="empty">לא הצלחנו לטעון. נסי לרענן.</p>';return}
+  drawPics()}
+function drawPics(){const box=$('picbox');if(!box)return;
+  const up=(k,t,multi)=>'<label class="btn sm upbtn">'+t+'<input type="file" accept="image/*" data-up="'+k+'"'+(multi?' multiple':'')+'></label>';
+  box.innerHTML='<p class="muted" style="margin:0 0 12px">לחיצה על תמונה פותחת אפשרויות: הזזה או מחיקה. שינוי מופיע באתר תוך דקה-שתיים.<br><b>חשוב:</b> מעלים רק תמונות שהלקוחה אישרה לפרסם.</p>'
+   +'<div class="card pics"><h3><span>התמונה הראשית</span>'+up('hero','החלפה')+'</h3><img class="pbig" style="margin:0" alt="התמונה הראשית" src="'+esc(P.hero?purl(P.hero.id):purl('b9'))+'">'
+   +(P.hero?'<div class="row" style="margin-top:10px"><button class="btn ghost sm" id="hpos">שינוי מיקום</button><button class="btn ghost sm" id="hreset">חזרה לתמונה המקורית</button></div>':'')+'</div>'
+   +P.g.map((g,i)=>'<div class="card pics"><h3><span>'+esc(D.services[i])+' ('+g.length+')</span>'+up(i,'+ הוספה',true)+'</h3>'
+     +(g.length?'<div class="pgrid">'+g.map((id,q)=>'<button data-pic="'+i+':'+esc(id)+'" aria-label="תמונה '+(q+1)+' של '+esc(D.services[i])+'"><img loading="lazy" alt="" src="'+esc(purl(id))+'">'+(q?'':'<span class="no1">ראשונה</span>')+'</button>').join('')+'</div>':'<p class="muted" style="margin:0">אין תמונות. באתר החלק הזה יופיע בלי תמונות.</p>')+'</div>').join('')
+   +'<button class="btn ghost" id="prest" style="width:100%">החזרת תמונות מקוריות שנמחקו</button>';
+  box.querySelectorAll('[data-up]').forEach(e=>e.onchange=()=>{const f=[...e.files],k=e.dataset.up;e.value='';if(!f.length||pbusy)return;k==='hero'?heroNew(f[0]):addPics(+k,f)});
+  box.querySelectorAll('[data-pic]').forEach(b=>b.onclick=()=>{const [i,id]=b.dataset.pic.split(':');picSheet(+i,id)});
+  $('prest').onclick=()=>psave('photorestore',{},'התמונות המקוריות חזרו');
+  if(P.hero){$('hpos').onclick=()=>heroSheet(purl(P.hero.id),null,P.hero);$('hreset').onclick=()=>{sheet('<h3>חזרה לתמונה המקורית</h3><p>התמונה שהעלית תימחק, והתמונה הראשית הקודמת תחזור.</p><div class="row"><button class="btn" id="ok">כן, להחזיר</button><button class="btn ghost" id="no">ביטול</button></div>');$('no').onclick=closeSheet;$('ok').onclick=()=>{closeSheet();psave('photohero',{reset:true},'התמונה המקורית חזרה')}}}}
+async function psave(op,extra,ok){if(pbusy)return false;pbusy=true;$('app').classList.add('loading');
+  try{const j=await adm(op,extra);if(j.photos)P=j.photos;toast(j.ok?ok+' ✅':PERR[j.reason]||'לא הצלחנו. נסי שוב.');return j.ok}
+  catch(e){if(e.message!=='auth')toast('אין חיבור. נסי שוב.');return false}
+  finally{pbusy=false;$('app').classList.remove('loading');drawPics()}}
+/* הקטנה בטלפון לפני השליחה: מהיר יותר, וגם מוחק מהקובץ מיקום ופרטי מכשיר */
+async function shrink(file,max){
+  const src=await new Promise((r,x)=>{const f=new FileReader();f.onload=()=>r(f.result);f.onerror=x;f.readAsDataURL(file)});
+  const im=await new Promise((r,x)=>{const i=new Image();i.onload=()=>r(i);i.onerror=x;i.src=src});
+  const k=Math.min(1,max/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');
+  c.width=Math.max(1,Math.round(im.naturalWidth*k));c.height=Math.max(1,Math.round(im.naturalHeight*k));
+  const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);
+  return c.toDataURL('image/jpeg',.84)}
+const b64=u=>u.slice(u.indexOf(',')+1);
+async function addPics(svc,files){
+  pbusy=true;let done=0,err='';
+  sheet('<h3>מעלה תמונות…</h3><p id="upst"></p>');
+  for(let q=files.length-1;q>=0;q--){$('upst').textContent='תמונה '+(files.length-q)+' מתוך '+files.length+'. לא לסגור את הדף.';
+    let u;try{u=await shrink(files[q],1400)}catch(e){err=PERR.file;continue}
+    try{const j=await adm('photoadd',{svc,data:b64(u)});if(j.ok){P=j.photos;done++}else{err=PERR[j.reason]||'חלק מהתמונות לא עלו. נסי שוב.';if(j.reason==='full'||j.reason==='limit')break}}
+    catch(e){if(e.message==='auth'){pbusy=false;closeSheet();return}err='החיבור נותק. נסי שוב.';break}}
+  pbusy=false;closeSheet();drawPics();
+  toast(err?(done?done+' עלו. ':'')+err:(done===1?'התמונה עלתה':done+' תמונות עלו')+' ✅')}
+function picSheet(i,id){const g=P.g[i],q=g.indexOf(id);if(q<0)return;
+  sheet('<h3>'+esc(D.services[i])+' · תמונה '+(q+1)+' מתוך '+g.length+'</h3><img class="pbig" alt="" src="'+esc(purl(id))+'"><div class="pact">'
+   +(q?'<button class="btn w" id="p0">להציג ראשונה</button>':'')+'<button class="btn ghost" id="pb"'+(q?'':' disabled')+'>→ אחת קדימה</button><button class="btn ghost" id="pn"'+(q<g.length-1?'':' disabled')+'>אחת אחורה ←</button>'
+   +'<button class="btn danger" id="pd">מחיקה</button><button class="btn ghost" id="no">סגירה</button></div>');
+  $('no').onclick=closeSheet;
+  const mv=async(to,close)=>{const ids=g.filter(x=>x!==id);ids.splice(to,0,id);const ok=await psave('photosort',{svc:i,ids},'הסדר נשמר');if(close||!ok)closeSheet();else picSheet(i,id)};
+  if(q)$('p0').onclick=()=>mv(0,true);$('pb').onclick=()=>mv(q-1);$('pn').onclick=()=>mv(q+1);
+  $('pd').onclick=()=>{const own=/^u/.test(id);
+    sheet('<h3>למחוק את התמונה?</h3><img class="pbig" alt="" src="'+esc(purl(id))+'"><p>'+(own?'היא תרד מהאתר ותימחק לגמרי. אי אפשר לשחזר אותה מכאן.':'היא תרד מהטיפול הזה. זו תמונה מקורית, ואפשר להחזיר אותה בכפתור למטה.')+'</p><div class="row"><button class="btn danger" id="ok">כן, למחוק</button><button class="btn ghost" id="no">ביטול</button></div>');
+    $('no').onclick=closeSheet;$('ok').onclick=()=>{closeSheet();psave('photodel',{svc:i,id},'התמונה נמחקה')}}}
+async function heroNew(file){let u;try{u=await shrink(file,1900)}catch(e){return toast(PERR.file)}heroSheet(u,b64(u),{x:50,y:50})}
+/* תצוגה מקדימה לתמונה הראשית: לוחצים על המקום החשוב, ורואים איך זה ייחתך בטלפון ובמחשב */
+function heroSheet(src,data,pos){let x=pos.x,y=pos.y;
+  sheet('<h3>איך זה ייראה באתר</h3><p>לחצי על המקום הכי חשוב בתמונה, למשל העין.</p><div class="focus" id="fc"><img alt="התמונה שנבחרה" src="'+esc(src)+'"><b></b></div><div class="hprev"><figure><i class="ph"></i>בטלפון</figure><figure><i class="pc"></i>במחשב</figure></div><div class="row"><button class="btn" id="ok">שמירה באתר</button><button class="btn ghost" id="no">ביטול</button></div>');
+  const fc=$('fc'),im=fc.querySelector('img'),dot=fc.querySelector('b'),fr=[...$('sheetIn').querySelectorAll('.hprev i')];
+  fr.forEach(e=>{e.style.backgroundImage='url("'+src+'")'});
+  const show=()=>{dot.style.left=x+'%';dot.style.top=y+'%';fr.forEach(e=>{e.style.backgroundPosition=x+'% '+y+'%'})};show();
+  fc.onclick=e=>{const r=im.getBoundingClientRect(),c=v=>Math.round(Math.min(100,Math.max(0,v*100)));x=c((e.clientX-r.left)/r.width);y=c((e.clientY-r.top)/r.height);show()};
+  $('no').onclick=closeSheet;
+  $('ok').onclick=async()=>{$('ok').disabled=true;$('ok').textContent='שומר…';const ok=await psave('photohero',Object.assign({x,y},data?{data}:{}),'התמונה הראשית עודכנה');if(ok)closeSheet();else{$('ok').disabled=false;$('ok').textContent='שמירה באתר'}}}
 
 /* ---------- פעולות ---------- */
 async function run(op,extra,ok){try{const j=await adm(op,extra);if(j.ok){toast(ok);await load()}else toast(j.reason==='taken'?'השעה הזו כבר תפוסה':'לא הצלחנו. נסי שוב.')}catch(e){if(e.message!=='auth')toast('אין חיבור. נסי שוב.')}}

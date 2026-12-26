@@ -17,7 +17,16 @@ let CFG={},WA='972506473569';
 function hoursFor(d){const w=d.getDay();if(w===5||w===6||closedDays.has(dk(d))||String(CFG.closed_weekdays||'6').split(/[,\s]+/).includes(String(w))||String(CFG.closed_dates||'').split(/[,\s]+/).includes(dk(d)))return[];const o=+(CFG.open||9),end=w===5?+(CFG.fri_close||13):+(CFG.close||18);const h=[];for(let x=o;x<end;x++)h.push(pad(x)+':00');return h}
 const gi=u=>{const m=String(u).match(/[-\w]{25,}/);return /drive\.google|^[-\w]{25,}$/.test(u)&&m?'https://drive.google.com/thumbnail?id='+m[0]+'&sz=w1200':u};
 const fixText = v => String(v ?? '').replace(/סגנוד/g,'סגנון');
-async function loadContent(){try{const r=await fetch(API+'?action=content');const j=await r.json();CFG=j.content||{};
+/* תמונות שנבחרו בדף הניהול. b7 = תמונה מקורית, u… = תמונה שהועלתה. נשמר בדפדפן כדי שבכניסה הבאה לא תהיה החלפה מול העיניים */
+let GAL=[[13,10,11,12,7],[9,3,15,6],[1,8,2],[5,4,14]].map(a=>a.map(n=>'b'+n)),galDraw=null;const GAL0=GAL;
+const photoSrc=id=>/^b\d+$/.test(id)?IMG[id.slice(1)-1]:/^u[0-9a-f]{32}$/.test(id)?API+'?action=photo&id='+id:'';
+function setHero(h){const e=document.querySelector('.hero-photo');if(!e)return;const src=h&&photoSrc(h.id);
+  if(!src){e.style.removeProperty('background-image');e.style.removeProperty('background-position');return}
+  const im=new Image();im.onload=()=>{e.style.setProperty('background-image','url("'+src+'")','important');e.style.setProperty('background-position',+h.x+'% '+ +h.y+'%','important')};im.src=src}
+function setPhotos(p){const g=p&&Array.isArray(p.g)&&p.g.length===4?p.g:GAL0,ch=JSON.stringify(g)!==JSON.stringify(GAL);GAL=g;setHero(p&&p.hero);if(ch&&galDraw)galDraw()}
+try{const p=JSON.parse(localStorage.getItem('noa_photos'));if(p)setPhotos(p)}catch(e){}
+async function loadContent(){try{const r=await fetch(API+'?action=content',{cache:'no-cache'});const j=await r.json();CFG=j.content||{};
+if('photos' in j){setPhotos(j.photos);try{j.photos?localStorage.setItem('noa_photos',JSON.stringify(j.photos)):localStorage.removeItem('noa_photos')}catch(e){}}
 document.querySelectorAll('[data-c]').forEach(e=>{const v=CFG[e.dataset.c];if(v){e.textContent=fixText(v);e.style.whiteSpace='pre-line'}});
 SERVICES.forEach((s,i)=>{const n=i+1;if(CFG['svc'+n+'_name'])s.n=fixText(CFG['svc'+n+'_name']);if(CFG['svc'+n+'_price'])s.p=CFG['svc'+n+'_price']});
 if(CFG.whatsapp){WA=CFG.whatsapp;$('wal').href='https://wa.me/'+WA;if($('wa2'))$('wa2').href='https://wa.me/'+WA}if(CFG.phone){$('tel').href='tel:'+CFG.phone.replace(/[^\d+]/g,'');}
@@ -69,18 +78,21 @@ const contentReady=API?loadContent():Promise.resolve();
 if(API){const ld=async()=>{try{const r=await fetch(API+'?action=taken');const j=await r.json();taken=new Set(j.taken);closedDays=new Set(j.closed||[]);renderSlots()}catch(e){}};ld();setInterval(ld,30000)}
 if($('heroimg'))$('heroimg').style.backgroundImage='url('+IMG[2]+')';
 /* טיפולים בקליניקה: לחיצה על ריבוע פותחת מתחת תיאור, מחיר וגלריה של אותו טיפול */
-const CAT=[[13,10,11,12,7],[9,3,15,6],[1,8,2],[5,4,14]];
 (()=>{const cards=[...document.querySelectorAll('.sc')],pan=$('svcpan');if(!pan)return;
   let tmr;const open=i=>{cards.forEach((x,j)=>{x.classList.toggle('open',j===i);x.setAttribute('aria-expanded',j===i)});clearTimeout(tmr);
     fill(i)};
+  const gname=i=>(cards[i].querySelector('[data-c$="_name"]')||{}).textContent||'';
+  const gallery=i=>{const gal=pan.querySelector('.sp-gal'),none=()=>{pan.querySelector('.sp-gal-title').hidden=!gal.childElementCount};gal.replaceChildren();
+    (GAL[i]||[]).forEach((id,q)=>{const src=photoSrc(id);if(!src)return;const im=document.createElement('img');im.style.setProperty('--k',q);im.onerror=()=>{im.remove();none()};im.src=src;im.loading='eager';im.alt=gname(i)+' – עבודה של נעה';im.onclick=()=>{$('lb').firstChild.src=src;$('lb').classList.add('on')};gal.appendChild(im)});none()};
+  galDraw=()=>{const i=cards.findIndex(c=>c.classList.contains('open'));if(i>=0&&!pan.hidden)gallery(i);pre()};
   const fill=i=>{const c=cards[i],g=k=>(c.querySelector('[data-c$="_'+k+'"]')||{}).textContent||'';pan.classList.remove('out');
     pan.innerHTML='<div class="sp-info"><div class="sp-head"><div><h3></h3><p></p></div><div class="sp-price"></div></div><button type="button" class="btn sp-book"></button></div><div class="sp-gal-title">תמונות מהקליניקה</div><div class="sp-gal"></div>';
     pan.querySelector('h3').textContent=g('name');pan.querySelector('p').textContent=g('desc');pan.querySelector('.sp-price').textContent=g('price')+' ₪';pan.querySelector('.sp-book').textContent='לקביעת תור ל'+g('name')+' ←';
-    const gal=pan.querySelector('.sp-gal');(CAT[i]||[]).forEach((n,q)=>{const src=IMG[n-1];if(!src)return;const im=document.createElement('img');im.style.setProperty('--k',q);im.src=src;im.loading='eager';im.alt=g('name')+' – עבודה של נעה';im.onclick=()=>{$('lb').firstChild.src=src;$('lb').classList.add('on')};gal.appendChild(im)});
+    gallery(i);
     pan.querySelector('.sp-book').onclick=()=>{if(SERVICES[i]){st.svc=SERVICES[i].k;renderSvc();upd()}$('book').scrollIntoView({behavior:'smooth'})};
     pan.hidden=false;pan.classList.remove('show');void pan.offsetWidth;pan.classList.add('show')};
   const close=()=>{clearTimeout(tmr);pan.classList.remove('out');cards.forEach(x=>{x.classList.remove('open');x.setAttribute('aria-expanded','false')});pan.hidden=true};
-  const pre=()=>CAT.flat().forEach(n=>{if(IMG[n-1])(new Image()).src=IMG[n-1]});if(document.readyState==='complete')setTimeout(pre,300);else addEventListener('load',()=>setTimeout(pre,300));
+  const pre=()=>GAL.flat().forEach(id=>{const u=photoSrc(id);if(u)(new Image()).src=u});if(document.readyState==='complete')setTimeout(pre,300);else addEventListener('load',()=>setTimeout(pre,300));
   cards.forEach((c,i)=>{c.tabIndex=0;c.setAttribute('role','button');c.setAttribute('aria-expanded','false');c.setAttribute('aria-controls','svcpan');
     const t=()=>c.classList.contains('open')?close():open(i);
     c.addEventListener('click',t);c.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();t()}})});

@@ -744,6 +744,12 @@ html.wine body section#services{border-top:0!important;box-shadow:none!important
 @media(prefers-reduced-motion:reduce){html.wine body header#top.hero .hero-btns .btn{transition:none}}
 /* מה שרואים מאחורי האתר כשמושכים מעבר לקצה: לבן */
 html.wine,html.wine:root{background:#fff!important}
+.sp-gal-title[hidden]{display:none!important}
+/* כפתור קטן לדף הניהול בתחתית האתר */
+.f-admin{display:inline-flex;align-items:center;gap:7px;min-height:44px;margin-top:14px;padding:0 20px;border:1px solid rgba(226,196,141,.45);border-radius:999px;font-size:.88rem;text-decoration:none;transition:background .2s}
+.f-admin svg{width:16px;height:16px;flex:none}
+@media(hover:hover){.f-admin:hover{background:rgba(226,196,141,.14)}}
+.f-admin:focus-visible{outline:2px solid #e2c48d;outline-offset:3px}
 </style>
 </head>
 <body>
@@ -848,9 +854,10 @@ html.wine,html.wine:root{background:#fff!important}
 </div>
 <div style="margin-top:10px;font-size:.85rem;opacity:.7">© 2026 Noa Cosmetics · נעה דהרי</div>
 <div class="f-legal"><a href="accessibility.html">הצהרת נגישות</a> · <a href="privacy.html">מדיניות פרטיות</a></div>
+<div><a class="f-admin" href="admin.html" rel="nofollow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4.5" y="10.5" width="15" height="10" rx="2.5"/><path d="M8 10.5V7a4 4 0 0 1 8 0v3.5"/></svg>כניסה לניהול</a></div>
 <div class="credit">נבנה ועוצב ע״י <a href="https://wa.me/972556654987?text=%D7%94%D7%99%D7%99%20%D7%93%D7%91%D7%99%D7%A8%21%20%D7%A8%D7%90%D7%99%D7%AA%D7%99%20%D7%90%D7%AA%20%D7%94%D7%90%D7%AA%D7%A8%20%D7%A9%D7%9C%20Noa%20Cosmetics%20%D7%95%D7%90%D7%A0%D7%99%20%D7%A8%D7%95%D7%A6%D7%94%20%D7%92%D7%9D%20%D7%90%D7%AA%D7%A8%20%D7%9B%D7%96%D7%94%20%F0%9F%98%8A%20%D7%90%D7%A4%D7%A9%D7%A8%20%D7%9C%D7%A9%D7%9E%D7%95%D7%A2%20%D7%A4%D7%A8%D7%98%D7%99%D7%9D%3F" target="_blank" rel="noopener" aria-label="דביר דהרי – רוצים אתר כזה? שלחו הודעה בוואטסאפ">דביר דהרי</a></div>
 </footer>
 
-<script src="app.js?v=37"></script>
+<script src="app.js?v=38"></script>
 </body>
 </html>

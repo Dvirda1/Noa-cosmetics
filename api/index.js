@@ -1,5 +1,6 @@
 // Noa Cosmetics - כתובת אחת לכל האתר: /api
 // GET  ?action=content  → טקסטים ומחירים לאתר
+// GET  ?action=photo&id= → תמונה שהועלתה מדף הניהול
 // GET  (בלי action)     → שעות תפוסות וימים סגורים
 // POST {…פרטי תור}      → קביעת תור
 // POST {action:login|session|pwlogin|admin}  → דף הניהול
@@ -25,7 +26,17 @@ async function get(req, res) {
   if (req.query.action === 'content') {
     const c = await K.cfg();
     K.PRIVATE_KEYS.forEach(k => delete c[k]);
-    return send(res, { content: c, gallery: [] }, 200, 'public, max-age=0, s-maxage=60, stale-while-revalidate=300');
+    const photos = c.photos ? K.parsePhotos(c.photos) : null;      // null = התמונות המקוריות
+    delete c.photos;
+    return send(res, { content: c, photos }, 200, 'public, max-age=0, s-maxage=20, stale-while-revalidate=60');
+  }
+  if (req.query.action === 'photo') {
+    if (!K.upId(req.query.id)) return send(res, { ok: false }, 404);
+    const p = await K.readPhoto(req.query.id);
+    if (p.status !== 200) return send(res, { ok: false }, p.status);
+    res.setHeader('Content-Type', 'image/jpeg');
+    res.setHeader('Cache-Control', 'public, max-age=86400, s-maxage=86400');
+    return res.status(200).send(p.buf);
   }
   const today = K.ilNow().date;
   const [bk, b] = await Promise.all([db.sel('bookings', 'select=key&key=gte.' + today), K.blocks()]);
@@ -153,7 +164,7 @@ async function adminSession(t) {
 // ================= פעולות דף הניהול =================
 async function admin(d) {
   if (!(await authed(d.s))) return { ok: false, reason: 'auth' };
-  const op = d.op, today = K.ilNow().date;
+  const op = String(d.op || ''), today = K.ilNow().date;
 
   if (op === 'list') {
     const [c, bk, b, pw] = await Promise.all([K.cfg(), db.sel('bookings', 'select=key,service,name,phone,email&key=gte.' + today + '&order=key'), K.blocks(), db.sel('secrets', 'select=key&key=eq.pw')]);
@@ -181,6 +192,7 @@ async function admin(d) {
     if (rows.length) await db.upsert('content', rows);
     return { ok: true };
   }
+  if (op.startsWith('photo')) return photos(op, d);
   if (op === 'block' || op === 'unblock') {
     const keys = [].concat(d.keys || []).map(String).filter(k => (K.dayKey(k) || K.slotKey(k)) && K.realDate(k.slice(0, 10)) && k >= today).slice(0, 120);
     if (!keys.length) return { ok: true };
@@ -210,4 +222,45 @@ async function admin(d) {
     return { ok: true };
   }
   return { ok: false, reason: 'invalid' };
+}
+
+// ================= תמונות באתר =================
+const MAX_PHOTOS = 24;
+async function photos(op, d) {
+  const old = await K.getPhotos(), p = structuredClone(old);
+  const done = async () => { await K.savePhotos(old, p); return { ok: true, photos: p }; };
+  if (op === 'photos') return { ok: true, photos: p };
+  if (op === 'photohero') {
+    if (d.reset) { p.hero = null; return done(); }
+    const x = Number(d.x), y = Number(d.y);
+    if (!(x >= 0 && x <= 100 && y >= 0 && y <= 100)) return { ok: false, reason: 'invalid' };
+    if (!d.data) { if (!p.hero) return { ok: false, reason: 'invalid' }; p.hero = { id: p.hero.id, x: Math.round(x), y: Math.round(y) }; return done(); }
+    return upload(d, id => { p.hero = { id, x: Math.round(x), y: Math.round(y) }; return done(); });
+  }
+  if (op === 'photorestore') { K.DEF_PHOTOS.forEach((a, i) => a.forEach(id => { if (!p.g[i].includes(id)) p.g[i].push(id); })); return done(); }
+  const list = Number.isInteger(d.svc) && p.g[d.svc];
+  if (!list) return { ok: false, reason: 'invalid' };
+  if (op === 'photoadd') {
+    if (list.length >= MAX_PHOTOS) return { ok: false, reason: 'full' };
+    return upload(d, id => { list.unshift(id); return done(); });
+  }
+  if (op === 'photodel') {
+    if (!list.includes(d.id)) return { ok: false, reason: 'notfound' };
+    p.g[d.svc] = list.filter(x => x !== d.id);
+    return done();
+  }
+  if (op === 'photosort') {
+    const ids = Array.isArray(d.ids) ? d.ids.map(String) : [];
+    if (ids.length !== list.length || [...ids].sort().join() !== [...list].sort().join()) return { ok: false, reason: 'changed', photos: p };
+    p.g[d.svc] = ids;
+    return done();
+  }
+  return { ok: false, reason: 'invalid' };
+}
+async function upload(d, then) {
+  const buf = K.jpeg(d.data);
+  if (!buf) return { ok: false, reason: 'file' };
+  if (!(await hit('photo_day', 150, 86400))) return { ok: false, reason: 'limit' };
+  const id = await K.putPhoto(buf);
+  try { return await then(id); } catch (e) { await K.delPhoto(id).catch(() => {}); throw e; }
 }
