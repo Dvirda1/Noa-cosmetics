@@ -8,7 +8,13 @@ const pd=k=>{const [y,m,d]=k.slice(0,10).split('-').map(Number);return new Date(
 const label=k=>{const d=pd(k);return 'יום '+DN[d.getDay()]+' '+d.getDate()+'/'+(d.getMonth()+1)};
 const wa=p=>{p=String(p).replace(/\D/g,'');return p.startsWith('0')?'972'+p.slice(1):p};
 const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
-let S=store.get('noa_admin'),D=null,sel=null,tab='day';
+let S=store.get('noa_admin'),D=null,sel=null,tab='home';
+/* רענון משאיר באותו מסך. פתיחה חדשה מתחילה מדף הבית */
+const TABS=['home','day','list','forms','set','pics'];
+try{const t=sessionStorage.getItem('noa_tab');if(TABS.includes(t))tab=t}catch(e){}
+function go(t,hist){if(!D||!TABS.includes(t))return;const was=tab;tab=t;try{sessionStorage.setItem('noa_tab',t)}catch(e){}
+  if(hist!==false&&t!==was)history[was==='home'?'pushState':'replaceState']({tab:t},'');render();scrollTo(0,0)}
+addEventListener('popstate',e=>{if(!D)return;closeSheet();go(e.state&&e.state.tab||'home',false)});
 
 async function call(body){const r=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body)});return r.json()}
 async function adm(op,extra){const j=await call(Object.assign({action:'admin',s:S,op},extra||{}));if(j.reason==='auth'){store.del('noa_admin');S=null;loginView('הכניסה פגה. צריך להיכנס שוב.');throw new Error('auth')}return j}
@@ -46,7 +52,11 @@ function pwSheet(first){
     if(a!==b)return $('perr').textContent='שתי הסיסמאות לא זהות';
     $('pok').disabled=true;try{const j=await adm('setpw',{pw:a});if(j.ok){closeSheet();D.hasPw=true;toast('הסיסמה נשמרה ✅')}else{$('perr').textContent='לא הצלחנו לשמור. נסה שוב.';$('pok').disabled=false}}catch(err){$('pok').disabled=false}};
 }
+let wantForm=null;
+function mailLink(){const x=location.hash.match(/^#f=([0-9a-f]{32})$/);if(x){wantForm=x[1];history.replaceState(null,'',location.pathname)}}
+addEventListener('hashchange',()=>{mailLink();if(wantForm&&D)load()});
 async function boot(){
+  mailLink();
   const m=location.hash.match(/t=([0-9a-f]{64})/);
   if(m){history.replaceState(null,'',location.pathname);$('app').innerHTML='<p class="empty">נכנסת…</p>';
     try{const j=await call({action:'session',t:m[1]});if(j.ok){S=j.s;store.set('noa_admin',S)}else{return loginView('הקישור כבר נוצל או שפג תוקפו. שלחי קישור חדש.')}}catch(e){return loginView('משהו השתבש. נסי שוב.')}}
@@ -55,7 +65,7 @@ async function boot(){
   if(m&&D&&!D.hasPw)pwSheet(true);
 }
 $('logout').onclick=async()=>{if(!confirm('לצאת מדף הניהול במכשיר הזה?'))return;try{await adm('logout')}catch(e){}store.del('noa_admin');S=null;loginView('יצאת. אפשר להיכנס שוב מתי שתרצי.')};
-$('refresh').onclick=()=>location.reload();
+$('refresh').onclick=()=>{$('refresh').classList.add('spin');location.reload()};
 /* אפליקציה ששמורה במסך הבית: כשחוזרים אליה ויש גרסה חדשה של הדף, היא מתעדכנת לבד */
 (()=>{let tag=null;const get=()=>fetch(location.pathname,{method:'HEAD',cache:'no-store'}).then(r=>r.headers.get('etag')).catch(()=>null);
 get().then(t=>{tag=t});
@@ -65,14 +75,13 @@ $('menubtn').onclick=e=>{e.stopPropagation();menuOpen($('menu').hidden)};
 $('menu').addEventListener('click',()=>menuOpen(false));
 document.addEventListener('click',e=>{if(!e.target.closest('.mwrap'))menuOpen(false)});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')menuOpen(false)});
-$('setbtn').onclick=()=>{if(!D)return;tab='set';render();scrollTo(0,0)};
-$('picbtn').onclick=()=>{if(!D)return;tab='pics';render();scrollTo(0,0)};
+$('menu').querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
 $('pwbtn').onclick=()=>{if(D)pwSheet(!D.hasPw)};
 
 /* ---------- נתונים ---------- */
 async function load(){
   $('app').classList.add('loading');
-  try{const j=await adm('list');if(!j.ok){toast('לא הצלחנו לטעון. נסי לרענן.');return}const KR=/^\d{4}-\d{2}-\d{2}_\d{2}:00$/,DR=/^\d{4}-\d{2}-\d{2}$/;j.bookings=j.bookings.filter(b=>KR.test(b.key));j.blocks.days=j.blocks.days.filter(k=>DR.test(k));j.blocks.hours=j.blocks.hours.filter(k=>KR.test(k));D=j;D.bk={};j.bookings.forEach(b=>D.bk[b.key]=b);D.bd=new Set(j.blocks.days);D.bh=new Set(j.blocks.hours);render()}
+  try{const j=await adm('list');if(!j.ok){toast('לא הצלחנו לטעון. נסי לרענן.');return}const KR=/^\d{4}-\d{2}-\d{2}_\d{2}:00$/,DR=/^\d{4}-\d{2}-\d{2}$/;j.bookings=j.bookings.filter(b=>KR.test(b.key));j.blocks.days=j.blocks.days.filter(k=>DR.test(k));j.blocks.hours=j.blocks.hours.filter(k=>KR.test(k));D=j;D.bk={};j.bookings.forEach(b=>D.bk[b.key]=b);D.bd=new Set(j.blocks.days);D.bh=new Set(j.blocks.hours);render();if(wantForm){const id=wantForm;wantForm=null;openForm(id)}}
   catch(e){if(e.message!=='auth')toast('אין חיבור. נסי שוב.')}
   finally{$('app').classList.remove('loading')}
 }
@@ -85,16 +94,34 @@ function countFor(k){return Object.keys(D.bk).filter(x=>x.startsWith(k)).length}
 /* ---------- תצוגה ---------- */
 function render(){
   const ds=days();if(!sel)sel=dk(ds[0]);
-  let h='<div class="tabs"><button data-t="day" class="'+(tab==='day'?'on':'')+'">לוח לפי ימים</button><button data-t="list" class="'+(tab==='list'?'on':'')+'">כל התורים ('+D.bookings.length+')</button></div>';
-  if(tab==='set'){$('app').innerHTML='<div class="sethead"><h2>עריכת האתר</h2><button class="btn ghost sm" id="setback">→ חזרה לתורים</button></div><div id="setbox"><p class="empty">טוען…</p></div>';$('setback').onclick=()=>{tab='day';render();scrollTo(0,0)};return settings()}
-  if(tab==='pics'){$('app').innerHTML='<div class="sethead"><h2>תמונות באתר</h2><button class="btn ghost sm" id="setback">→ חזרה לתורים</button></div><div id="picbox"><p class="empty">טוען…</p></div>';$('setback').onclick=()=>{tab='day';render();scrollTo(0,0)};return pics()}
+  const head=t=>'<div class="sethead"><h2>'+t+'</h2><button class="btn ghost sm back" id="back">→ לדף הבית</button></div>',bind=()=>{$('back').onclick=()=>go('home')};
+  if(tab==='home'){$('app').innerHTML=homeHtml();$('app').querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{if(b.dataset.go==='day')sel=b.dataset.k||dk(new Date());go(b.dataset.go)});return}
+  if(tab==='set'){$('app').innerHTML=head('עריכת האתר')+'<div id="setbox"><p class="empty">טוען…</p></div>';bind();return settings()}
+  if(tab==='forms'){$('app').innerHTML=head('טפסים חתומים')+'<div id="formbox"><p class="empty">טוען…</p></div>';bind();return formsView()}
+  if(tab==='pics'){$('app').innerHTML=head('תמונות באתר')+'<div id="picbox"><p class="empty">טוען…</p></div>';bind();return pics()}
+  let h=head('תורים')+'<div class="tabs"><button data-t="day" class="'+(tab==='day'?'on':'')+'">לוח לפי ימים</button><button data-t="list" class="'+(tab==='list'?'on':'')+'">כל התורים ('+D.bookings.length+')</button></div>';
   if(tab==='list')h+=listHtml();else h+=dayHtml(ds);
-  $('app').innerHTML=h;
-  $('app').querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{tab=b.dataset.t;render()});
+  $('app').innerHTML=h;bind();
+  $('app').querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>go(b.dataset.t));
   $('app').querySelectorAll('[data-day]').forEach(b=>b.onclick=()=>{sel=b.dataset.day;render()});
   $('app').querySelectorAll('[data-act]').forEach(b=>b.onclick=()=>act(b.dataset.act,b.dataset.k));
   const on=$('app').querySelector('.day.on');if(on)on.scrollIntoView({inline:'center',block:'nearest'});
 }
+/* דף הבית: מה קורה היום, ומשם לכל מסך */
+function homeHtml(){
+  const now=new Date(),today=dk(now),nowKey=today+'_'+pad(now.getHours())+':00',hr=now.getHours();
+  const up=D.bookings.filter(b=>b.key>=nowKey).sort((a,b)=>a.key<b.key?-1:1),nx=up[0],n=countFor(today),wait=up.filter(b=>b.sign).length;
+  const ic=d=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+d+'</svg>';
+  const tile=(g,d,t,x)=>'<button class="tile" data-go="'+g+'">'+ic(d)+'<b>'+t+'</b><small>'+x+'</small></button>';
+  return '<div class="hello"><h1>'+(hr<5?'לילה טוב':hr<12?'בוקר טוב':hr<18?'צהריים טובים':'ערב טוב')+' 💗</h1><p>'+label(today)+' · '+(n?(n===1?'תור אחד היום':n+' תורים היום'):'אין תורים היום')+'</p></div>'
+   +(nx?'<button class="today" data-go="day" data-k="'+nx.key.slice(0,10)+'"><small>התור הבא</small><b>'+esc(nx.name)+'</b><span>'+esc(nx.service)+' · '+(nx.key.slice(0,10)===today?'היום':label(nx.key))+' בשעה '+nx.key.slice(11)+'</span></button>':'')
+   +'<div class="tiles">'
+   +tile('day','<rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/>','לוח התורים','רישום, חסימת שעות וחופשה')
+   +tile('list','<path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01"/>','כל התורים',D.bookings.length?(D.bookings.length===1?'תור אחד קרוב':D.bookings.length+' תורים קרובים'):'אין תורים קרובים')
+   +tile('forms','<path d="M7 3.5h7l4.5 4.5v12.5H7z"/><path d="M10 16c1.5-3 2.5-3 2.5-1s1 1 3 0M10 11h5"/>','טפסים חתומים',wait?(wait===1?'לקוחה אחת עוד לא חתמה':wait+' לקוחות עוד לא חתמו'):'חיפוש, צפייה והורדה')
+   +tile('set','<path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16v4zM13.5 6.5l4 4"/>','עריכת האתר','טקסטים, מחירים, שעות וביקורות')
+   +tile('pics','<rect x="3.5" y="5" width="17" height="14" rx="3"/><circle cx="9" cy="10" r="1.6"/><path d="M4 17l5-4.5 3.5 3 3-2.5 4.5 4"/>','תמונות באתר','הוספה, סידור והחלפה')
+   +'<a class="tile" href="/" target="_blank" rel="noopener">'+ic('<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c5 5.5 5 11.5 0 17M12 3.5c-5 5.5-5 11.5 0 17"/>')+'<b>צפייה באתר</b><small>איך זה נראה ללקוחות</small></a></div>'}
 function dayHtml(ds){
   let h='<div class="days">'+ds.map(d=>{const k=dk(d),n=countFor(k),cl=D.bd.has(k)||weeklyClosed(d);return '<button class="day'+(k===sel?' on':'')+(cl?' closed':'')+'" data-day="'+k+'"><small>'+DN[d.getDay()]+'</small><b>'+d.getDate()+'</b><small>'+pad(d.getMonth()+1)+'</small>'+(n?'<span class="n">'+n+'</span>':'')+'</button>'}).join('')+'</div>';
   const d=pd(sel),vac=D.bd.has(sel),wk=weeklyClosed(d),now=new Date(),isToday=sel===dk(now);
@@ -104,7 +131,7 @@ function dayHtml(ds){
   const hs=(vac||wk)?Object.keys(D.bk).filter(k=>k.startsWith(sel)).map(k=>k.slice(11)).sort():hours(d);
   if(!hs.length&&(vac||wk))return h+'<p class="empty">אין תורים ביום הזה.</p>'+rangeBtn();
   h+=hs.map(t=>{const k=sel+'_'+t,b=D.bk[k],blk=D.bh.has(k),past=isToday&&parseInt(t)<=now.getHours();
-    if(b)return '<div class="slot booked'+(past?' past':'')+'"><div class="h">'+t+'</div><div class="m"><b>'+esc(b.name)+'</b><small>'+esc(b.service)+(b.phone?' · <span dir="ltr">'+esc(b.phone)+'</span>':'')+'</small></div><div class="a">'+(b.phone?thxBtn(b)+'<a class="btn ghost sm" href="https://wa.me/'+wa(b.phone)+'" target="_blank" rel="noopener">וואטסאפ</a>':'')+'<button class="btn ghost sm" data-act="cancel" data-k="'+k+'">ביטול</button></div></div>';
+    if(b)return '<div class="slot booked'+(past?' past':'')+'"><div class="h">'+t+'</div><div class="m"><b>'+esc(b.name)+'</b><small>'+esc(b.service)+(b.phone?' · <span dir="ltr">'+esc(b.phone)+'</span>':'')+'</small>'+formTag(b)+'</div><div class="a">'+formBtn(b)+(b.phone?thxBtn(b)+'<a class="btn ghost sm" href="https://wa.me/'+wa(b.phone)+'" target="_blank" rel="noopener">וואטסאפ</a>':'')+'<button class="btn ghost sm" data-act="cancel" data-k="'+k+'">ביטול</button></div></div>';
     if(blk)return '<div class="slot blocked'+(past?' past':'')+'"><div class="h">'+t+'</div><div class="m"><span class="tag blk">⛔ חסום</span></div><div class="a"><button class="btn ghost sm" data-act="unblock" data-k="'+k+'">פתיחה</button></div></div>';
     return '<div class="slot'+(past?' past':'')+'"><div class="h">'+t+'</div><div class="m"><span class="tag free">פנוי</span></div><div class="a">'+(past?'':'<button class="btn ghost sm" data-act="add" data-k="'+k+'">+ תור</button><button class="btn ghost sm" data-act="block" data-k="'+k+'">חסימה</button>')+'</div></div>';
   }).join('');
@@ -115,7 +142,7 @@ function listHtml(){
   if(!D.bookings.length)return '<p class="empty">אין תורים עתידיים כרגע.</p>';
   let h='<div class="list">',last='';
   D.bookings.forEach(b=>{const d=b.key.slice(0,10);if(d!==last){h+='<div class="date">'+label(d)+'</div>';last=d}
-    h+='<div class="slot booked"><div class="h">'+b.key.slice(11)+'</div><div class="m"><b>'+esc(b.name)+'</b><small>'+esc(b.service)+(b.phone?' · <span dir="ltr">'+esc(b.phone)+'</span>':'')+'</small></div><div class="a">'+(b.phone?thxBtn(b)+'<a class="btn ghost sm" href="https://wa.me/'+wa(b.phone)+'" target="_blank" rel="noopener">וואטסאפ</a>':'')+'<button class="btn ghost sm" data-act="cancel" data-k="'+b.key+'">ביטול</button></div></div>'});
+    h+='<div class="slot booked"><div class="h">'+b.key.slice(11)+'</div><div class="m"><b>'+esc(b.name)+'</b><small>'+esc(b.service)+(b.phone?' · <span dir="ltr">'+esc(b.phone)+'</span>':'')+'</small>'+formTag(b)+'</div><div class="a">'+formBtn(b)+(b.phone?thxBtn(b)+'<a class="btn ghost sm" href="https://wa.me/'+wa(b.phone)+'" target="_blank" rel="noopener">וואטסאפ</a>':'')+'<button class="btn ghost sm" data-act="cancel" data-k="'+b.key+'">ביטול</button></div></div>'});
   return h+'</div>';
 }
 
@@ -127,9 +154,54 @@ const thxSent=k=>!!store.get('noa_thx_'+k);
 function thxBtn(b){const s=thxSent(b.key);return '<a class="btn thx sm'+(s?' done':'')+'" data-thx="'+b.key+'" href="'+esc(thxLink(b))+'" target="_blank" rel="noopener">'+(s?'✓ נשלחה תודה':'💗 תודה')+'</a>'}
 document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('[data-thx]');if(!a)return;store.set('noa_thx_'+a.dataset.thx,'1');setTimeout(()=>{a.classList.add('done');a.textContent='✓ נשלחה תודה'},300)});
 
+/* ---------- טפסים חתומים ---------- */
+const formMsg=b=>'היי '+b.name+' 💗\nלפני התור ל'+b.service+' ב'+label(b.key)+' בשעה '+b.key.slice(11)+' צריך למלא טופס קצר ולחתום. זה לוקח דקה:\n'+b.sign;
+const formTag=b=>b.sign?'<span class="tag wait">✍️ ממתין לחתימה</span>':b.form?'<span class="tag free">✓ הטופס נחתם</span>':'';
+const formBtn=b=>b.form?'<button class="btn ghost sm" data-form="'+esc(b.form)+'">טופס</button>':!b.sign?'':b.phone?'<a class="btn sm" href="https://wa.me/'+wa(b.phone)+'?text='+encodeURIComponent(formMsg(b))+'" target="_blank" rel="noopener">שליחת טופס</a>':'<button class="btn sm" data-copy="'+esc(b.key)+'">העתקת קישור לטופס</button>';
+document.addEventListener('click',async e=>{const f=e.target.closest('[data-form]'),c=e.target.closest('[data-copy]');
+  if(f)return openForm(f.dataset.form);
+  if(c){const b=D.bk[c.dataset.copy];try{await navigator.clipboard.writeText(formMsg(b));toast('ההודעה עם הקישור הועתקה')}catch(x){sheet('<h3>קישור לטופס</h3><p style="direction:ltr;word-break:break-all;user-select:all;-webkit-user-select:all">'+esc(b.sign)+'</p><button class="btn ghost" id="no" style="width:100%">סגירה</button>');$('no').onclick=closeSheet}}});
+/* חזרה מוואטסאפ או מהאתר: אם בינתיים מישהי חתמה, הסימון מתעדכן */
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&D&&S&&['home','day','list'].includes(tab)&&!$('sheet').classList.contains('on'))load()});
+const FERR={id:'מספר תעודת הזהות לא תקין',sig:'חסרה חתימה',nome:'קודם צריך לשמור את החתימה שלך',notfound:'הטופס לא נמצא. ייתכן שנמחק.'};
+async function formsView(){
+  $('formbox').innerHTML='<div id="mebox"></div><label class="field"><span>חיפוש לפי שם או טלפון</span><input id="fq" type="search" autocomplete="off"></label><div id="flist"><p class="empty">טוען…</p></div>';
+  let n=0,tm;const get=async()=>{const me=++n;let j;try{j=await adm('forms',{q:$('fq').value})}catch(e){if(e.message!=='auth'&&$('flist'))$('flist').innerHTML='<p class="empty">אין חיבור. נסי שוב.</p>';return}
+    if(me!==n||!$('flist'))return;if(!j.ok){$('flist').innerHTML='<p class="empty">לא הצלחנו לטעון.</p>';return}
+    $('mebox').innerHTML=j.me?'<p class="muted" style="margin:0 0 12px">החתימה שלך שמורה ומתווספת לכל טופס חדש. <button class="lnk" id="mebtn">עדכון החתימה</button></p>':'<div class="banner"><span>כדי שהטפסים יהיו חתומים גם מהצד שלך, שומרים פעם אחת תעודת זהות וחתימה.</span><button class="btn sm" id="mebtn">הוספת החתימה שלי</button></div>';
+    $('mebtn').onclick=()=>meSheet(()=>formsView());
+    $('flist').innerHTML=j.forms.length?j.forms.map(f=>'<button class="slot frow" data-form="'+esc(f.id)+'"><span class="m"><b>'+esc(f.name)+'</b><small>'+esc(f.service)+' · '+label(f.key)+'/'+f.key.slice(2,4)+(f.cancelled?' · התור בוטל':'')+'</small></span>'+(f.flags?'<span class="tag wait">'+(f.flags===1?'סימון אחד':f.flags+' סימונים')+'</span>':'')+'</button>').join(''):'<p class="empty">'+($('fq').value.trim()?'לא נמצא טופס מתאים.':'עוד אין טפסים חתומים.')+'</p>'};
+  $('fq').oninput=()=>{clearTimeout(tm);tm=setTimeout(get,300)};get()}
+function meSheet(then){
+  sheet('<h3>החתימה שלי</h3><p>נשמר פעם אחת, נעול, ומופיע רק בטפסים החתומים. לא מוצג באתר.</p><label class="field"><span>תעודת זהות</span><input id="mid" inputmode="numeric" autocomplete="off" maxlength="11" dir="ltr" style="text-align:right"></label><div class="nf" id="mpad"></div><p class="muted" id="merr" role="alert" style="min-height:1.4em;color:var(--bad)"></p><div class="row"><button class="btn" id="ok">שמירה</button><button class="btn ghost" id="no">ביטול</button></div>');
+  const p=NoaForm.pad($('mpad'),'משטח לחתימת המטפלת');$('no').onclick=closeSheet;
+  $('ok').onclick=async()=>{if(!NoaForm.idOk($('mid').value))return $('merr').textContent=FERR.id;const sig=p.get();if(!sig)return $('merr').textContent=FERR.sig;
+    $('ok').disabled=true;try{const j=await adm('formme',{id:$('mid').value,sig});if(j.ok){closeSheet();toast('החתימה נשמרה ✅');then()}else{$('merr').textContent=FERR[j.reason]||'לא הצלחנו לשמור';$('ok').disabled=false}}catch(e){if(e.message!=='auth'){$('merr').textContent='אין חיבור. נסי שוב.';$('ok').disabled=false}}}}
+async function openForm(id){
+  sheet('<p class="empty">טוען…</p>');let j;try{j=await adm('formget',{id})}catch(e){closeSheet();if(e.message!=='auth')toast('אין חיבור. נסי שוב.');return}
+  if(!j.ok){closeSheet();return toast(FERR[j.reason]||'לא הצלחנו לפתוח')}
+  drawForm(j.form,j.me)}
+async function drawForm(f,me){
+  const d=f.data,c=await NoaForm.page(f);if(!$('sheet').classList.contains('on'))return;
+  sheet('<h3>'+esc(d.name)+' · '+esc(f.service)+'</h3><p style="margin-bottom:10px">'+label(f.key)+' בשעה '+f.key.slice(11)+(f.cancelled?' · התור בוטל':'')+'</p>'
+   +(d.health.length?'<div class="banner vac" style="display:block"><b>סומן בשאלות הבריאות:</b><br>'+d.health.map(i=>esc(d.def.health[i])).join(' · ')+'</div>':'<div class="banner okb">לא סומן שום דבר בשאלות הבריאות</div>')
+   +(d.cnotes?'<div class="banner" style="display:block"><b>הערות המטופלת:</b><br><span style="white-space:pre-line;overflow-wrap:anywhere">'+esc(d.cnotes)+'</span></div>':'')+'<p>צילום הטיפול לפרסום: <b style="color:var(--ink)">'+(d.photo?'מאשרת':'לא מאשרת')+'</b></p><img class="fpage" alt="הטופס החתום" src="'+c.toDataURL('image/jpeg',.85)+'">'
+   +'<label class="field"><span>הערות המטפלת</span><textarea id="fn" rows="2" maxlength="600">'+esc(d.notes)+'</textarea></label>'
+   +'<div class="pact"><button class="btn w" id="fpdf">הורדה או שיתוף (PDF)</button><button class="btn ghost'+(d.tsig?' w':'')+'" id="fsave">שמירת ההערה</button>'+(d.tsig?'':'<button class="btn ghost" id="fme">הוספת החתימה שלי</button>')+'<button class="btn ghost" id="fdel" style="color:var(--bad)">מחיקה</button><button class="btn ghost" id="no">סגירה</button></div>');
+  $('no').onclick=closeSheet;
+  const file=new File([NoaForm.pdf(c)],('טופס '+d.name+' '+f.key.slice(0,10)).replace(/[\\/:*?"<>|]/g,'')+'.pdf',{type:'application/pdf'});
+  $('fpdf').onclick=async()=>{if(matchMedia('(pointer:coarse)').matches&&navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file]})}catch(e){}return}
+    const a=document.createElement('a'),u=URL.createObjectURL(file);a.href=u;a.download=file.name;a.click();setTimeout(()=>URL.revokeObjectURL(u),30000)};
+  const go=async(op,x,ok)=>{try{const j=await adm(op,{id:f.id,...x});if(j.ok){toast(ok+' ✅');return j}toast(FERR[j.reason]||'לא הצלחנו. נסי שוב.')}catch(e){if(e.message!=='auth')toast('אין חיבור. נסי שוב.')}};
+  $('fsave').onclick=async()=>{const j=await go('formnote',{notes:$('fn').value},'ההערה נשמרה');if(j)drawForm(j.form,me)};
+  if($('fme'))$('fme').onclick=()=>{const co=async()=>{const j=await go('formcosign',{},'החתימה נוספה');if(j){sheet('');drawForm(j.form,true)}};me?co():meSheet(co)};
+  $('fdel').onclick=()=>{sheet('<h3>מחיקת הטופס</h3><p>הטופס של <b>'+esc(d.name)+'</b> יימחק לתמיד ואי אפשר יהיה לשחזר אותו. אם צריך עותק, כדאי להוריד קודם.</p><div class="row"><button class="btn danger" id="ok">כן, למחוק</button><button class="btn ghost" id="no">חזרה</button></div>');
+    $('no').onclick=()=>drawForm(f,me);$('ok').onclick=async()=>{$('ok').disabled=true;const j=await go('formdel',{},'הטופס נמחק');closeSheet();if(j)load()}}}
+
 /* ---------- הגדרות: טקסטים, מחירים, שעות ---------- */
 async function settings(){
-  let j;try{j=await adm('content')}catch(e){if(e.message!=='auth')$('setbox').innerHTML='<p class="empty">אין חיבור. נסי שוב.</p>';return}
+  let j;try{j=await adm('content')}catch(e){if(e.message!=='auth'&&$('setbox'))$('setbox').innerHTML='<p class="empty">אין חיבור. נסי שוב.</p>';return}
+  if(!$('setbox'))return;
   if(!j.ok||!j.fields){$('setbox').innerHTML='<p class="empty">לא הצלחנו לטעון.</p>';return}
   const groups={};j.fields.forEach(f=>(groups[f.group]=groups[f.group]||[]).push(f));
   let h='<p class="muted" style="margin:0 0 12px">מה שמשנים כאן מתעדכן באתר תוך דקה.</p>';
@@ -231,6 +303,6 @@ function act(a,k){
   if(a==='add'){
     sheet('<h3>רישום תור: '+label(k)+' · '+k.slice(11)+'</h3><p>למי שקבעה בטלפון או בוואטסאפ. השעה תיתפס באתר.</p><label class="field"><span>שם</span><input id="an" autocomplete="off"></label><label class="field"><span>טלפון (לא חובה)</span><input id="ap" type="tel" dir="ltr" style="text-align:right"></label><label class="field"><span>טיפול</span><select id="as">'+D.services.map(s=>'<option>'+esc(s)+'</option>').join('')+'</select></label><div class="row"><button class="btn" id="ok">שמירת התור</button><button class="btn ghost" id="no">ביטול</button></div>');
     $('no').onclick=closeSheet;$('an').focus();
-    $('ok').onclick=()=>{const n=$('an').value.trim();if(n.length<2)return toast('צריך לכתוב שם');const ph=$('ap').value,sv=$('as').value;closeSheet();run('add',{key:k,name:n,phone:ph,service:sv},'התור נרשם').then(()=>{const b=D&&D.bk[k];if(b&&b.phone)sheet('<h3>✅ התור נרשם</h3><p>רוצה לשלוח ל'+esc(b.name)+' הודעת תודה בוואטסאפ?</p>'+thxBtn(b).replace('btn thx sm','btn thx').replace('💗 תודה','💗 שליחת הודעת תודה').replace('<a ','<a id="tx" style="display:flex;margin-bottom:8px" ')+'<button class="btn ghost" id="no" style="width:100%">לא עכשיו</button>'),$('no')&&($('no').onclick=closeSheet),$('tx')&&$('tx').addEventListener('click',()=>setTimeout(closeSheet,400))})};return}
+    $('ok').onclick=()=>{const n=$('an').value.trim();if(n.length<2)return toast('צריך לכתוב שם');const ph=$('ap').value,sv=$('as').value;closeSheet();run('add',{key:k,name:n,phone:ph,service:sv},'התור נרשם').then(()=>{const b=D&&D.bk[k];if(b&&b.phone)sheet('<h3>✅ התור נרשם</h3><p>רוצה לשלוח ל'+esc(b.name)+' הודעה בוואטסאפ?'+(b.sign?' לטיפול הזה צריך טופס חתום.':'')+'</p>'+(b.sign?formBtn(b).replace('btn sm','btn').replace('<a ','<a style="display:flex;margin-bottom:8px" ').replace('שליחת טופס','✍️ שליחת הטופס לחתימה'):'')+thxBtn(b).replace('btn thx sm','btn thx').replace('💗 תודה','💗 שליחת הודעת תודה').replace('<a ','<a id="tx" style="display:flex;margin-bottom:8px" ')+'<button class="btn ghost" id="no" style="width:100%">לא עכשיו</button>'),$('no')&&($('no').onclick=closeSheet),$('tx')&&$('tx').addEventListener('click',()=>setTimeout(closeSheet,400))})};return}
 }
 boot();

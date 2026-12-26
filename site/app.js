@@ -9,7 +9,7 @@ const IMG=["images/img01.jpg", "images/img02.jpg", "images/img03.jpg", "images/i
 const API='/api';
 const SERVICES=[{k:'brows',n:'עיצוב גבות',p:60},{k:'lash',n:'הרמת ריסים',p:200},{k:'lift',n:'הרמת גבות',p:150},{k:'combo',n:'חבילה משולבת',p:320}];
 const DN=['ראשון','שני','שלישי','רביעי','חמישי','שישי'];
-let st={svc:null,date:null,time:null},taken=new Set(),closedDays=new Set(),db=null;
+let st={svc:null,date:null,time:null},taken=new Set(),closedDays=new Set();
 const $=id=>document.getElementById(id);
 const pad=n=>String(n).padStart(2,'0');
 const dk=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
@@ -53,26 +53,53 @@ function renderSlots(){
     b.onclick=()=>{st.time=h;renderSlots();upd();ddClose()};$('slots').appendChild(b)});
 }
 const phN=()=>$('ph').value.replace(/\D/g,'').replace(/^972/,'0');
-function upd(){$('go').disabled=!(st.svc&&st.date&&st.time&&$('nm').value.trim().length>1&&/^05\d{8}$/.test(phN()))}
+const needForm=()=>SERVICES.findIndex(s=>s.k===st.svc)>0;   /* הכול חוץ מעיצוב גבות: קודם טופס וחתימה */
+function upd(){$('go').textContent=needForm()?'המשך לטופס וחתימה':'אישור התור';$('go').disabled=!(st.svc&&st.date&&st.time&&$('nm').value.trim().length>1&&/^05\d{8}$/.test(phN()))}
 function show(t,err){const m=$('msg');m.textContent=t;m.className='msg show'+(err?' err':'')}
 ['nm','ph'].forEach(i=>$(i).addEventListener('input',upd));
+const post=b=>fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(b)}).then(r=>r.json());
+const WHY={invalid:'נראה שאחד הפרטים לא תקין. בדקי שהשם בעברית או באנגלית, הטלפון נייד ישראלי והאימייל נכון.',limit:'כבר יש שני תורים עתידיים על המספר הזה. לתור נוסף פני אליי בוואטסאפ 💗',busy:'יש עומס כרגע. נסי שוב בעוד כמה דקות או פני אליי בוואטסאפ.',form:'לטיפול הזה צריך למלא טופס. רענני את הדף ונסי שוב.',error:'לא הצלחנו לשמור את התור. נסי שוב או פני אליי בוואטסאפ.'};
+function refused(reason,key){if(WHY[reason])show(WHY[reason],true);else{show('מצטערת, השעה הזו כבר נתפסה. בחרי שעה אחרת.',true);taken.add(key);st.time=null;renderSlots()}upd()}
 $('go').onclick=async()=>{
-  const key=st.date+'_'+st.time,svc=SERVICES.find(s=>s.k===st.svc).n;
+  const key=st.date+'_'+st.time,svc=SERVICES.find(s=>s.k===st.svc).n,d=dates.find(x=>dk(x)===st.date),when='ביום '+DN[d.getDay()]+' '+d.getDate()+'/'+(d.getMonth()+1)+' בשעה '+st.time;
+  const b={key,name:$('nm').value.trim(),phone:phN(),service:svc,email:$('em').value.trim(),website:$('website').value};
+  const booked=()=>{
+    show('התור נקבע! 🎉 נשמח לראות אותך '+when+'.');
+    $('msg').insertAdjacentHTML('beforeend','<br><a href="https://wa.me/'+WA+'?text='+encodeURIComponent('היי נעה, קבעתי תור ל'+svc+' '+when+'. שם: '+b.name)+'" style="color:var(--accent)">שליחת אישור בוואטסאפ</a>');
+    taken.add(key);st.time=null;renderSlots();upd()};
   $('go').disabled=true;
   try{
-    if(API){const r=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({key,name:$('nm').value.trim(),phone:phN(),service:svc,date:st.date,time:st.time,email:$('em').value.trim(),website:$('website').value})});const j=await r.json();if(!j.ok){if(j.reason==='invalid'){show('נראה שאחד הפרטים לא תקין. בדקי שהשם בעברית או באנגלית, הטלפון נייד ישראלי והאימייל נכון.',true);upd();return}if(j.reason==='limit'){show('כבר יש שני תורים עתידיים על המספר הזה. לתור נוסף פני אליי בוואטסאפ 💗',true);upd();return}if(j.reason==='busy'){show('יש עומס כרגע. נסי שוב בעוד כמה דקות או פני אליי בוואטסאפ.',true);upd();return}show('מצטערת, השעה הזו כבר נתפסה. בחרי שעה אחרת.',true);taken.add(key);st.time=null;renderSlots();upd();return}}else if(db){
-      const t=db.collection('taken').doc(key);
-      if((await t.get()).exists){show('מצטערת, השעה הזו כבר נתפסה. בחרי שעה אחרת.',true);taken.add(key);st.time=null;renderSlots();upd();return}
-      await t.set({t:1});
-      await db.collection('bookings').doc(key).set({name:$('nm').value.trim(),phone:$('ph').value.trim(),service:svc,date:st.date,time:st.time,created:Date.now()});
-    }else{taken.add(key)}
-    const d=dates.find(x=>dk(x)===st.date);
-    const txt='היי נעה, קבעתי תור ל'+svc+' ביום '+DN[d.getDay()]+' '+d.getDate()+'/'+(d.getMonth()+1)+' בשעה '+st.time+'. שם: '+$('nm').value.trim();
-    show('התור נקבע! 🎉 נשמח לראות אותך ביום '+DN[d.getDay()]+' '+d.getDate()+'/'+(d.getMonth()+1)+' בשעה '+st.time+'.');
-    $('msg').insertAdjacentHTML('beforeend','<br><a href="https://wa.me/'+WA+'?text='+encodeURIComponent(txt)+'" style="color:var(--accent)">שליחת אישור בוואטסאפ</a>');
-    st.time=null;renderSlots();
-  }catch(e){show('לא הצלחנו לשמור את התור. נסי שוב או פני אלינו בוואטסאפ.',true);upd()}
+    if(needForm()){const h=await post({action:'hold',...b});if(!h.ok)return refused(h.reason,key);$('msg').className='msg';formDialog(b,h,when,booked);upd();return}
+    const j=await post(b);j.ok?booked():refused(j.reason,key);
+  }catch(e){show(WHY.error,true);upd()}
 };
+/* הטופס נפתח מעל האתר. השעה שמורה 7 דקות, והתור נקבע רק אחרי החתימה */
+function formDialog(b,h,when,booked){
+  const D=document.createElement('dialog');D.className='nfd';D.setAttribute('aria-labelledby','nfdt');
+  D.innerHTML='<div class="nfd-top"><h2 id="nfdt" tabindex="-1"></h2><span class="nfd-time" role="timer" aria-label="הזמן שנשאר לשמירת השעה"></span><button type="button" class="nfd-x" aria-label="סגירה בלי לקבוע תור">✕</button></div>'
+   +'<div class="nfd-body"><p class="nfd-lead">השעה שמורה לך ל-7 דקות. התור נקבע רק אחרי החתימה.</p><div class="nfd-form"></div></div><div class="nfd-foot"><p role="alert" hidden></p><button type="button" class="nf-go"></button></div>';
+  const q=s=>D.querySelector(s),go=q('.nf-go'),tm=q('.nfd-time'),al=q('.nfd-foot p'),OK='חתימה וקביעת התור';
+  q('h2').textContent='טופס לפני '+b.service;q('h2').insertAdjacentHTML('beforeend','<small></small>');q('small').textContent=when;
+  const f=NoaForm.mount(q('.nfd-form'),h.form,{name:b.name,lock:true});let end=0,tok='',out=false,busy=false,warned=false;
+  const say=t=>{al.textContent=t;al.hidden=!t};
+  const arm=x=>{end=Date.now()+x.left*1000;tok=x.t;out=warned=false;say('');go.textContent=OK;tick()};
+  const tick=()=>{const l=Math.max(0,Math.ceil((end-Date.now())/1000));tm.textContent=Math.floor(l/60)+':'+pad(l%60);tm.classList.toggle('low',l<=60);
+    if(l<=60&&l>0&&!warned&&!busy){warned=true;say('נשארה דקה לסיום')}
+    if(!l&&!out&&!busy){out=true;say('עברו 7 דקות והשעה השתחררה. מה שמילאת נשאר כאן.');go.textContent='לשמור לי שוב את השעה'}};
+  const iv=setInterval(tick,500);
+  const close=()=>{clearInterval(iv);document.documentElement.style.overflow='';D.close();D.remove();upd()};
+  const leave=()=>{if(busy||(f.dirty()&&!confirm('לצאת מהטופס? התור לא ייקבע, ומה שמילאת יימחק.')))return;if(!out)post({action:'release',key:b.key,t:tok}).catch(()=>{});close();$('go').focus()};
+  q('.nfd-x').onclick=leave;D.addEventListener('cancel',e=>{e.preventDefault();leave()});
+  go.onclick=async()=>{
+    if(busy)return;
+    if(out){busy=go.disabled=true;try{const x=await post({action:'hold',...b});if(x.ok)arm(x);else if(x.reason==='taken'){close();refused('taken',b.key)}else say(WHY[x.reason]||WHY.error)}catch(e){say('אין חיבור. נסי שוב.')}busy=go.disabled=false;return}
+    const a=f.get();if(!a)return;busy=go.disabled=true;go.textContent='קובעת את התור…';say('');
+    try{const j=await post({...b,hold:tok,form:a});
+      if(j.ok){close();booked();$('msg').scrollIntoView({block:'center'});return}
+      if(j.reason==='expired')end=0;else if(j.reason==='formbad')say('אחד הפרטים בטופס לא תקין. בדקי ונסי שוב.');else if(j.reason==='taken'){close();refused('taken',b.key);return}else say(WHY[j.reason]||WHY.error)
+    }catch(e){say('אין חיבור. נסי שוב, מה שמילאת נשאר כאן.')}
+    busy=go.disabled=false;go.textContent=OK;tick()};
+  document.body.append(D);document.documentElement.style.overflow='hidden';D.showModal();q('h2').focus();arm(h)}
 renderSvc();renderDays();renderSlots();
 const contentReady=API?loadContent():Promise.resolve();
 if(API){const ld=async()=>{try{const r=await fetch(API+'?action=taken');const j=await r.json();taken=new Set(j.taken);closedDays=new Set(j.closed||[]);renderSlots()}catch(e){}};ld();setInterval(ld,30000)}
@@ -110,7 +137,6 @@ const els=[...document.querySelectorAll('.title,.split>div:first-child,.about .w
 if(!rm&&'IntersectionObserver' in window){els.forEach(e=>{e.classList.add('rv');e.style.transitionDelay=Math.min([...e.parentNode.children].indexOf(e),5)*.12+'s'});
 const io=new IntersectionObserver(es=>es.forEach(x=>{if(x.isIntersecting){const e=x.target;e.classList.add('in');io.unobserve(e);setTimeout(()=>{e.classList.remove('rv','in');e.style.transitionDelay=''},1600)}}),{threshold:.12});els.forEach(e=>io.observe(e))}
 })();
-(async()=>{try{const c=window.claude&&await claude.use('db');if(c){db=c;c.collection('taken').onSnapshot(s=>{taken=new Set(s.docs.map(x=>x.id));renderSlots()},()=>{})}}catch(e){}})();
 
 /* מילים שקופצות פנימה בכותרות החלקים כשמגיעים אליהן */
 (()=>{if(matchMedia('(prefers-reduced-motion:reduce)').matches||!('IntersectionObserver' in window))return;

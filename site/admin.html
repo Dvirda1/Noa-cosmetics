@@ -125,18 +125,48 @@ main{max-width:640px;margin:0 auto;padding:14px 16px calc(40px + env(safe-area-i
 .hprev{display:flex;gap:12px;align-items:flex-end;justify-content:center;margin:0 0 12px}
 .hprev figure{margin:0;text-align:center;font-size:.8rem;color:var(--muted)}
 .hprev i{display:block;border-radius:12px;border:1px solid var(--line);background:var(--off) center/cover no-repeat;margin-bottom:4px;box-shadow:inset 0 -34px 26px -14px #3d0c1b}
-.hprev .ph{width:112px;aspect-ratio:393/633}.hprev .pc{width:190px;aspect-ratio:1440/875}
+.hprev .ph{width:112px;aspect-ratio:393/633}.hprev .pc{width:170px;aspect-ratio:835/702;box-shadow:inset -38px 0 26px -14px #3d0c1b}
 .focus{position:relative;display:block;width:max-content;max-width:100%;margin:0 auto 12px;cursor:crosshair;touch-action:manipulation}
 .focus img{display:block;max-width:100%;max-height:34vh;border-radius:12px}
 .focus b{position:absolute;width:30px;height:30px;margin:-15px 0 0 -15px;border:3px solid #fff;border-radius:50%;box-shadow:0 0 0 2px var(--ink);pointer-events:none}
+/* דף הבית של הניהול */
+.hello{margin:6px 0 14px}
+.hello h1{margin:0;font-size:1.45rem;font-weight:600;line-height:1.3}
+.hello p{margin:2px 0 0;color:var(--muted)}
+.today{background:var(--gg);color:var(--on);border-radius:18px;padding:18px;margin-bottom:12px;display:block;width:100%;border:0;text-align:right;cursor:pointer}
+.today small{display:block;color:#e2c48d;font-weight:500;margin-bottom:4px}
+.today b{display:block;font-size:1.2rem;font-weight:600}
+.today span{opacity:.85}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.tile{display:flex;flex-direction:column;align-items:flex-start;gap:3px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;min-height:128px;text-align:right;text-decoration:none;color:inherit;cursor:pointer;transition:border-color .2s,transform .2s}
+.tile svg{width:26px;height:26px;color:#a8823f;margin-bottom:8px}
+.tile b{font-weight:600;font-size:1.05rem;line-height:1.3}
+.tile small{color:var(--muted);font-size:.85rem;line-height:1.4}
+.tile:active{transform:scale(.98)}
+@media(hover:hover){.tile:hover{border-color:#c69a55}}
+.tile:focus-visible,.today:focus-visible,.back:focus-visible{outline:3px solid #c69a55;outline-offset:2px}
+.sethead .back{flex:none}
+#refresh.spin svg{animation:rspin .8s linear infinite}
+@keyframes rspin{to{transform:rotate(-360deg)}}
+@media(prefers-reduced-motion:reduce){#refresh.spin svg{animation:none}.tile{transition:none}}
+/* טפסים חתומים */
+.tag.wait{background:#fbead0;color:#7a4d10}
+.slot.booked .m .tag{display:table;margin-top:4px}
+.frow{width:100%;text-align:right;cursor:pointer;color:inherit}
+.frow .m{display:block}
+.banner.okb{background:var(--okbg);color:var(--ok)}
+.fpage{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:10px;margin-bottom:12px}
+.lnk{border:0;background:none;color:#8c4456;text-decoration:underline;padding:6px 2px;cursor:pointer}
 </style>
+<link rel="stylesheet" href="form.css?v=1">
 </head>
 <body>
-<div class="top" id="top" hidden><img src="logo-mark-light.svg?v=1" alt=""><div class="t">NOA COSMETICS<small>דף הניהול</small></div><div class="mwrap"><button class="btn ghost sm gear" id="menubtn" aria-label="הגדרות" aria-haspopup="true" aria-expanded="false"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
-<div class="menu" id="menu" role="menu" hidden><button role="menuitem" id="setbtn">✏️ עריכת האתר</button><button role="menuitem" id="picbtn">📷 תמונות באתר</button><button role="menuitem" id="refresh">🔄 רענון</button><button role="menuitem" id="pwbtn">🔐 החלפת סיסמה</button><button role="menuitem" id="logout" class="bad">🚪 יציאה מהמערכת</button></div></div></div>
+<div class="top" id="top" hidden><img src="logo-mark-light.svg?v=1" alt=""><div class="t">NOA COSMETICS<small>דף הניהול</small></div><button class="btn ghost sm gear" id="refresh" aria-label="רענון"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.3-4.4L3.5 9M3.5 4v5h5M4 13a8 8 0 0 0 14.3 4.4l2.2-2.4M20.5 20v-5h-5"/></svg></button><div class="mwrap"><button class="btn ghost sm gear" id="menubtn" aria-label="תפריט" aria-haspopup="true" aria-expanded="false"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+<div class="menu" id="menu" role="menu" hidden><button role="menuitem" data-go="home">🏠 דף הבית</button><button role="menuitem" data-go="day">📅 לוח התורים</button><button role="menuitem" data-go="forms">✍️ טפסים חתומים</button><button role="menuitem" data-go="set">✏️ עריכת האתר</button><button role="menuitem" data-go="pics">📷 תמונות באתר</button><button role="menuitem" id="pwbtn">🔐 החלפת סיסמה</button><button role="menuitem" id="logout" class="bad">🚪 יציאה מהמערכת</button></div></div></div>
 <main id="app"></main>
 <div class="sheet" id="sheet" role="dialog" aria-modal="true"><div class="in" id="sheetIn"></div></div>
 <div class="toast" id="toast" role="status"></div>
-<script src="admin.js?v=6"></script>
+<script src="form.js?v=1"></script>
+<script src="admin.js?v=8"></script>
 </body>
 </html>
