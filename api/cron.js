@@ -15,7 +15,7 @@ export default async function handler(req, res) {
     const lines = [];
     for (const r of rows) {
       const time = r.key.slice(11), txt = K.fill(c.reminder_text, { name: r.name, time, service: r.service });
-      if (r.email) await K.mail({ to: r.email, subject: 'תזכורת לתור מחר ב-' + time, text: txt });
+      if (r.email) await K.mail({ to: r.email, replyTo: K.notifyEmail(c), subject: 'תזכורת לתור מחר ב-' + time, text: txt });
       lines.push(time + ' · ' + r.name + ' · ' + r.service + (!r.form_id && needsForm(c, r.service) ? '\n✍️ עוד לא חתמה על הטופס. שולחים לה אותו מדף הניהול.' : '') + (r.phone ? '\nלשליחת תזכורת בוואטסאפ: https://wa.me/' + K.wa(r.phone) + '?text=' + encodeURIComponent(txt) : ''));
       await db.upd('bookings', 'key=' + eq(r.key), { reminded: new Date().toISOString() });
     }

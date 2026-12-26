@@ -185,7 +185,7 @@ async function notify(d, c, ans) {
       text: 'נקבע תור חדש\n\nשם: ' + d.name + '\nטלפון: ' + d.phone + '\nטיפול: ' + d.service + '\nמועד: ' + w.label + '\n\nלשליחת הודעת תודה בוואטסאפ: ' + link + m.text,
       html: '<div dir="rtl" style="font-family:Arial,sans-serif;font-size:16px"><h3>נקבע תור חדש ✨</h3><p><b>שם:</b> ' + K.esc(d.name) + '<br><b>טלפון:</b> ' + K.esc(d.phone) + '<br><b>טיפול:</b> ' + K.esc(d.service) + '<br><b>מועד:</b> ' + w.label + '</p><p><a href="' + K.esc(link) + '" style="background:#25D366;color:#fff;padding:12px 22px;border-radius:8px;text-decoration:none;display:inline-block">שליחת הודעת תודה בוואטסאפ 💬</a></p>' + m.html + '</div>' })
   ];
-  if (d.email) jobs.push(K.mail({ to: d.email, subject: 'התור שלך נקבע ✨',
+  if (d.email) jobs.push(K.mail({ to: d.email, replyTo: K.notifyEmail(c), subject: 'התור שלך נקבע ✨',
     text: 'היי ' + d.name + ',\nהתור שלך ל' + d.service + ' נקבע ל' + w.label + '.\nכתובת: ' + (c.address || '') + '\nניווט: ' + K.mapLink(c.address) + '\nלשינוי או ביטול אפשר לכתוב בוואטסאפ: https://wa.me/' + c.whatsapp + '\n\nנתראה! Noa Cosmetics' }));
   await Promise.allSettled(jobs);
 }
