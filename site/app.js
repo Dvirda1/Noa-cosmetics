@@ -211,8 +211,10 @@ b.type='button';b.className='faq-btn';b.setAttribute('aria-controls','faq-more')
 let tm;const set=o=>{clearTimeout(tm);b.setAttribute('aria-expanded',o);t.textContent=o?'פחות שאלות':'שאלות נוספות';
   if(o)tm=setTimeout(()=>w.classList.add('done'),650);else{w.classList.remove('done');rest.forEach(d=>{d.open=false})}
   w.classList.toggle('open',o)};
-b.onclick=()=>{const o=b.getAttribute('aria-expanded')!=='true';set(o);
-  if(!o)f.querySelectorAll('details')[3].scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})};
+/* בסגירה הכפתור נשאר בדיוק באותו מקום על המסך, והשאלות מתקפלות מעליו. נגיעה או גלילה של הגולשת עוצרת את זה */
+let hold=0;const stop=()=>{cancelAnimationFrame(hold);hold=0};['touchstart','wheel','keydown'].forEach(n=>addEventListener(n,stop,{passive:true}));
+b.onclick=()=>{const o=b.getAttribute('aria-expanded')!=='true',y=b.getBoundingClientRect().top;stop();set(o);if(o)return;
+  const t0=performance.now(),keep=()=>{const d=b.getBoundingClientRect().top-y;if(Math.abs(d)>=.5)scrollBy({top:d,behavior:'instant'});hold=performance.now()-t0<750?requestAnimationFrame(keep):0};keep()};
 set(false);f.append(w,b)})();
 // שאלות נפוצות: פתיחה וסגירה בתנועה חלקה
 (()=>{const calm=matchMedia('(prefers-reduced-motion:reduce)');
