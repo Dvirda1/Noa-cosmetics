@@ -73,11 +73,11 @@ $('go').onclick=async()=>{
     const j=await post(b);j.ok?booked():refused(j.reason,key);
   }catch(e){show(WHY.error,true);upd()}
 };
-/* הטופס נפתח מעל האתר. השעה שמורה 7 דקות, והתור נקבע רק אחרי החתימה */
+/* הטופס נפתח מעל האתר. השעה שמורה 10 דקות, והתור נקבע רק אחרי החתימה */
 function formDialog(b,h,when,booked){
   const D=document.createElement('dialog');D.className='nfd';D.setAttribute('aria-labelledby','nfdt');
   D.innerHTML='<div class="nfd-top"><h2 id="nfdt" tabindex="-1"></h2><span class="nfd-time" role="timer" aria-label="הזמן שנשאר לשמירת השעה"></span><button type="button" class="nfd-x" aria-label="סגירה בלי לקבוע תור">✕</button></div>'
-   +'<div class="nfd-body"><p class="nfd-lead">השעה שמורה לך ל-7 דקות. התור נקבע רק אחרי החתימה.</p><div class="nfd-form"></div></div><div class="nfd-foot"><p role="alert" hidden></p><button type="button" class="nf-go"></button></div>';
+   +'<div class="nfd-body"><p class="nfd-lead">השעה שמורה לך ל-10 דקות. התור נקבע רק אחרי החתימה.</p><div class="nfd-form"></div></div><div class="nfd-foot"><p role="alert" hidden></p><button type="button" class="nf-go"></button></div>';
   const q=s=>D.querySelector(s),go=q('.nf-go'),tm=q('.nfd-time'),al=q('.nfd-foot p'),OK='חתימה וקביעת התור';
   q('h2').textContent='טופס לפני '+b.service;q('h2').insertAdjacentHTML('beforeend','<small></small>');q('small').textContent=when;
   const f=NoaForm.mount(q('.nfd-form'),h.form,{name:b.name,lock:true});let end=0,tok='',out=false,busy=false,warned=false;
@@ -85,7 +85,7 @@ function formDialog(b,h,when,booked){
   const arm=x=>{end=Date.now()+x.left*1000;tok=x.t;out=warned=false;say('');go.textContent=OK;tick()};
   const tick=()=>{const l=Math.max(0,Math.ceil((end-Date.now())/1000));tm.textContent=Math.floor(l/60)+':'+pad(l%60);tm.classList.toggle('low',l<=60);
     if(l<=60&&l>0&&!warned&&!busy){warned=true;say('נשארה דקה לסיום')}
-    if(!l&&!out&&!busy){out=true;say('עברו 7 דקות והשעה השתחררה. מה שמילאת נשאר כאן.');go.textContent='לשמור לי שוב את השעה'}};
+    if(!l&&!out&&!busy){out=true;say('עברו 10 דקות והשעה השתחררה. מה שמילאת נשאר כאן.');go.textContent='לשמור לי שוב את השעה'}};
   const iv=setInterval(tick,500);
   const close=()=>{clearInterval(iv);document.documentElement.style.overflow='';D.close();D.remove();upd()};
   const leave=()=>{if(busy||(f.dirty()&&!confirm('לצאת מהטופס? התור לא ייקבע, ומה שמילאת יימחק.')))return;if(!out)post({action:'release',key:b.key,t:tok}).catch(()=>{});close();$('go').focus()};

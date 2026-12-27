@@ -114,7 +114,7 @@ async function book(raw) {
 }
 
 // ================= טופס הסכמה =================
-const HOLD = 420, GRACE = 30;                                   // 7 דקות, ועוד חצי דקה לשליחה עצמה
+const HOLD = 600, GRACE = 30;                                   // 10 דקות, ועוד חצי דקה לשליחה עצמה
 async function holdOf(key) {
   if (!K.slotKey(key)) return null;
   const r = await db.sel('counters', 'select=n,reset_at&k=' + eq('hold:' + key));
