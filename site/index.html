@@ -755,6 +755,8 @@ html.wine body footer{position:relative}
 html.wine body .book .chip.on,html.wine body .book .chip.on *{color:#f8eee8!important}
 /* אזור השאלות לא מקבל רקע של כרטיס לבן בזמן אנימציית הכניסה */
 html.wine body section .faq.rv:not(.title):not(h2){background:none!important;border:0!important;box-shadow:none!important}
+/* סגירת השאלות הנוספות: נמוגות יחד, בזמן שהדף גולש למעלה */
+.faq-more:not(.open) details{transform:none;transition:opacity .3s ease!important}
 </style>
 <link rel="stylesheet" href="form.css?v=1">
 </head>
@@ -865,6 +867,6 @@ html.wine body section .faq.rv:not(.title):not(h2){background:none!important;bor
 </footer>
 
 <script src="form.js?v=1"></script>
-<script src="app.js?v=42"></script>
+<script src="app.js?v=43"></script>
 </body>
 </html>

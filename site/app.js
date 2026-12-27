@@ -209,17 +209,11 @@ const w=document.createElement('div'),inn=document.createElement('div'),b=docume
 w.className='faq-more';w.id='faq-more';w.append(inn);rest.forEach((d,i)=>{d.style.setProperty('--i',i);inn.append(d)});
 b.type='button';b.className='faq-btn';b.setAttribute('aria-controls','faq-more');b.append(t);b.insertAdjacentHTML('beforeend','<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg>');
 let tm;const set=o=>{clearTimeout(tm);b.setAttribute('aria-expanded',o);t.textContent=o?'פחות שאלות':'שאלות נוספות';
-  if(o)tm=setTimeout(()=>w.classList.add('done'),650);else{w.classList.remove('done');rest.forEach(d=>{d.open=false})}
+  if(o)tm=setTimeout(()=>w.classList.add('done'),650);else{w.classList.remove('done');tm=setTimeout(()=>rest.forEach(d=>{d.open=false}),650)}
   w.classList.toggle('open',o)};
-/* סגירה: השאלות נמוגות, הרשימה מתקצרת בבת אחת עם תיקון גלילה אחד (בלי גלילה בכל פריים, שרועדת באייפון), וחוזרת בעדינות. הכפתור לא זז */
-const sec=f.closest('section'),calm=matchMedia('(prefers-reduced-motion:reduce)');let busy=false;
-b.onclick=async()=>{if(busy)return;if(b.getAttribute('aria-expanded')!=='true')return set(true);
-  busy=true;const els=[...f.children].filter(x=>x!==b).concat([...sec.querySelectorAll('.ey,h2')]),fx=calm.matches||!f.animate?[]:els.map(x=>x.animate({opacity:[1,0]},{duration:170,easing:'ease-in',fill:'forwards'}));
-  await Promise.all(fx.map(a=>a.finished)).catch(()=>{});
-  const y=b.getBoundingClientRect().top;w.style.transition='none';set(false);w.offsetHeight;
-  scrollBy({top:b.getBoundingClientRect().top-y,behavior:'instant'});
-  if(fx.length)els.forEach(x=>x.animate({opacity:[0,1]},{duration:320,easing:'ease-out'}));fx.forEach(a=>a.cancel());
-  requestAnimationFrame(()=>{w.style.transition='';busy=false})};
+/* סגירה: הדף גולש בחזרה לכותרת השאלות, ובאותה תנועה הרשימה מתקפלת. ההתקפלות היא מתחת ליעד הגלילה, ולכן לא מזיזה אותו */
+b.onclick=()=>{const o=b.getAttribute('aria-expanded')!=='true';set(o);
+  if(!o)f.closest('section').scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'instant':'smooth'})};
 set(false);f.append(w,b)})();
 // שאלות נפוצות: פתיחה וסגירה בתנועה חלקה
 (()=>{const calm=matchMedia('(prefers-reduced-motion:reduce)');
