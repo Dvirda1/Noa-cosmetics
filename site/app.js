@@ -212,10 +212,10 @@ let tm;const set=o=>{clearTimeout(tm);b.setAttribute('aria-expanded',o);t.textCo
   if(o)tm=setTimeout(()=>w.classList.add('done'),650);else{w.classList.remove('done');tm=setTimeout(()=>rest.forEach(d=>{d.open=false}),650)}
   w.classList.toggle('open',o)};
 /* סגירה: הדף גולש לכותרת השאלות, והכפתור וכל מה שמתחתיו מחליקים למעלה (transform בלבד, בלי חישוב מחדש של הדף בכל פריים, שמקרטע באייפון).
-   רק בסוף, כשהכול כבר במקום, הרשימה נסגרת באמת ולא רואים שום שינוי */
+   רק כשהקיפול הסתיים הרשימה נסגרת באמת, ולא רואים שום שינוי */
 const root=document.documentElement,last=w.previousElementSibling||f.querySelectorAll('details')[4],gap=()=>b.getBoundingClientRect().top-last.getBoundingClientRect().bottom;let g0=0;   // המרחק מהשאלה החמישית לכפתור כשהרשימה סגורה
-const sec=f.closest('section'),MS=900,ease=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2;let run=0;
-const shut=()=>{w.style.transition='none';set(false);clearTimeout(tm);rest.forEach(d=>{d.open=false});w.offsetHeight;requestAnimationFrame(()=>{w.style.transition='';root.style.overflowAnchor=''})};
+const sec=f.closest('section'),MS=1050,ease=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2;let run=0;
+const shut=()=>{w.style.transition='none';set(false);clearTimeout(tm);rest.forEach(d=>{d.open=false});w.offsetHeight;requestAnimationFrame(()=>{w.style.transition='';if(!run)root.style.overflowAnchor=''})};
 const stop=()=>{cancelAnimationFrame(run);run=0};['touchstart','wheel','keydown'].forEach(n=>addEventListener(n,stop,{passive:true}));
 b.onclick=()=>{if(b.disabled)return;if(b.getAttribute('aria-expanded')!=='true'){g0=gap();return set(true)}
   const pad0=parseFloat(getComputedStyle(root).scrollPaddingTop)||0,y0=scrollY,dy=sec.getBoundingClientRect().top-pad0;
@@ -223,10 +223,12 @@ b.onclick=()=>{if(b.disabled)return;if(b.getAttribute('aria-expanded')!=='true')
   const H=gap()-g0;root.style.overflowAnchor='none';clearTimeout(tm);
   b.disabled=true;t.textContent='שאלות נוספות';b.setAttribute('aria-expanded',false);
   const below=[b];for(let n=sec;n&&n!==document.body;n=n.parentElement)for(let x=n.nextElementSibling;x;x=x.nextElementSibling)if(x.offsetHeight&&getComputedStyle(x).position!=='fixed')below.push(x);
-  const o={duration:MS,easing:'cubic-bezier(.65,0,.35,1)',fill:'forwards'},an=below.map(x=>x.animate({transform:['translateY(0)','translateY('+-H+'px)']},o));
-  an.push(w.animate({opacity:[1,0]},{duration:MS*.45,easing:'ease-out',fill:'forwards'}));
-  let s0=0;const step=n=>{s0=s0||n;const k=Math.min(1,(n-s0)/MS);scrollTo({top:y0+dy*ease(k),behavior:'instant'});run=k<1?requestAnimationFrame(step):0};run=requestAnimationFrame(step);
-  an[0].onfinish=()=>{shut();an.forEach(x=>x.cancel());b.disabled=false}};
+  // הקיפול כלפי מעלה מוביל, והגלילה מצטרפת אליו: כל שאלה נכנסת מתחת לזו שמעליה, והכפתור עולה צמוד אליהן
+  const o={duration:MS*.75,easing:'cubic-bezier(.65,0,.35,1)',fill:'forwards'},up=(x,d)=>x.animate({transform:['translateY(0)','translateY('+-d+'px)']},o),top0=last.getBoundingClientRect().top;
+  f.classList.add('fold');const an=below.map(x=>up(x,H));
+  rest.forEach(x=>{an.push(up(x,x.getBoundingClientRect().top-top0),x.animate({opacity:[1,1,0]},{duration:MS*.75,easing:'linear',fill:'forwards'}))});
+  let s0=0;const step=n=>{s0=s0||n;const k=Math.min(1,(n-s0)/MS);scrollTo({top:y0+dy*ease(Math.max(0,(k-.1)/.9)),behavior:'instant'});run=k<1?requestAnimationFrame(step):(root.style.overflowAnchor='',0)};run=requestAnimationFrame(step);
+  an[0].onfinish=()=>{shut();an.forEach(x=>x.cancel());f.classList.remove('fold');b.disabled=false}};
 set(false);f.append(w,b)})();
 // שאלות נפוצות: פתיחה וסגירה בתנועה חלקה
 (()=>{const calm=matchMedia('(prefers-reduced-motion:reduce)');

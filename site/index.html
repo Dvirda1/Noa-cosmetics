@@ -757,6 +757,8 @@ html.wine body .book .chip.on,html.wine body .book .chip.on *{color:#f8eee8!impo
 html.wine body section .faq.rv:not(.title):not(h2){background:none!important;border:0!important;box-shadow:none!important}
 /* סגירת השאלות הנוספות: נמוגות יחד, בזמן שהדף גולש למעלה */
 .faq-more:not(.open) details{transform:none;transition:opacity .3s ease!important}
+/* קיפול השאלות כלפי מעלה: כל שאלה מעל זו שאחריה */
+.faq.fold>details{position:relative;z-index:2}.faq.fold .faq-more details{position:relative;z-index:calc(20 - var(--i));transition:none!important}.faq.fold .faq-more{position:relative;z-index:1}.faq.fold .faq-more>div{isolation:isolate}
 </style>
 <link rel="stylesheet" href="form.css?v=1">
 </head>
@@ -867,6 +869,6 @@ html.wine body section .faq.rv:not(.title):not(h2){background:none!important;bor
 </footer>
 
 <script src="form.js?v=1"></script>
-<script src="app.js?v=44"></script>
+<script src="app.js?v=45"></script>
 </body>
 </html>
