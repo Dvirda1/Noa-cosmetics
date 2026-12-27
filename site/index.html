@@ -753,8 +753,8 @@ html.wine body footer{position:relative}
 .f-admin:focus-visible{outline:2px solid #e2c48d}
 /* הבחירה המסומנת (טיפול, יום, שעה): כיתוב בהיר על הבורדו */
 html.wine body .book .chip.on,html.wine body .book .chip.on *{color:#f8eee8!important}
-/* אייפון: הטשטוש שהמכשיר מוסיף מתחת לשורת השעון נשאר מעל הסרגל הצף ולא נוגע בו */
-@media(max-width:860px){html{--navt:calc(env(safe-area-inset-top,0px) + 24px);scroll-padding-top:calc(var(--navt) + 72px)!important}html body nav{top:var(--navt)!important}html.wine body .mnav.open{max-height:calc(100dvh - var(--navt) - 90px)}}
+/* אייפון: ספארי מצייר טשטוש לבן ארוך מתחת לשורת השעון. פס לבן דק בקצה גורם לו להיעצר שם, והדהייה הקצרה נגמרת לפני הסרגל הצף (10px) */
+@supports (-webkit-touch-callout:none){@media(max-width:860px){html::before{content:'';position:fixed;top:0;left:0;right:0;height:6px;z-index:65;background-color:#fff;box-shadow:0 0 3px 1px rgba(255,255,255,.75)}}}
 </style>
 <link rel="stylesheet" href="form.css?v=1">
 </head>
