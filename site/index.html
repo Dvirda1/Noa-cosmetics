@@ -753,6 +753,8 @@ html.wine body footer{position:relative}
 .f-admin:focus-visible{outline:2px solid #e2c48d}
 /* הבחירה המסומנת (טיפול, יום, שעה): כיתוב בהיר על הבורדו */
 html.wine body .book .chip.on,html.wine body .book .chip.on *{color:#f8eee8!important}
+/* אזור השאלות לא מקבל רקע של כרטיס לבן בזמן אנימציית הכניסה */
+html.wine body section .faq.rv:not(.title):not(h2){background:none!important;border:0!important;box-shadow:none!important}
 </style>
 <link rel="stylesheet" href="form.css?v=1">
 </head>
@@ -863,6 +865,6 @@ html.wine body .book .chip.on,html.wine body .book .chip.on *{color:#f8eee8!impo
 </footer>
 
 <script src="form.js?v=1"></script>
-<script src="app.js?v=41"></script>
+<script src="app.js?v=42"></script>
 </body>
 </html>
