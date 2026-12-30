@@ -373,7 +373,7 @@ section .btn:hover,.hero .btn:hover{transform:translateY(-2px);box-shadow:0 12px
 @keyframes spDrop{0%{opacity:0;transform:translateY(-28px)}60%{opacity:1}100%{opacity:1;transform:none}}
 @keyframes spPop{0%{opacity:0;transform:translateY(-20px) scale(.8)}100%{opacity:1;transform:none}}
 @keyframes spImg{0%{opacity:0;transform:translateY(-36px) scale(.92) rotate(-2deg)}60%{opacity:1}100%{opacity:1;transform:none}}
-@media(prefers-reduced-motion:reduce){.svcpan.show *,.svcpan.out *{animation:none!important;transition:none!important;opacity:1!important;transform:none!important}}
+@media(prefers-reduced-motion:reduce){.svcpan.show *:not(.sp-card),.svcpan.out *:not(.sp-card){animation:none!important;transition:none!important;opacity:1!important;transform:none!important}}
 
 /* הסמל בראש האתר: בלי ריבוע, חלק מהרקע */
 .hero-art{background:none!important;border:0!important;box-shadow:none!important;border-radius:0!important;aspect-ratio:auto!important;max-width:400px!important;padding:0!important;justify-content:center!important}
@@ -867,6 +867,22 @@ html.wine body .svcpan .sp-info .sp-book{position:relative;min-height:48px;paddi
 html.wine body .svcpan .sp-info .sp-book::after{content:'';position:absolute;inset:4px;border:1px solid rgba(240,217,166,.7);border-radius:inherit;pointer-events:none}
 html.wine body .svcpan .sp-info .sp-book:active{transform:scale(.96)}
 @media(hover:hover){html.wine body .svcpan .sp-info .sp-book:hover{filter:brightness(1.1)}}
+/* הטיפול כחלק אחד: כרטיס אחד עם התמונות, המידע, קביעת התור ומתחת "לכל התמונות" */
+html.wine body .svcpan{--w:min(60vw,320px);position:relative;background:#fff!important;border:1px solid rgba(198,154,85,.45)!important;border-radius:28px!important;box-shadow:0 14px 34px rgba(61,12,27,.1)!important;padding:18px 0 14px!important;overflow:hidden}
+html.wine body .svcpan .sp-gal-title{margin:0 0 2px!important}
+html.wine body .svcpan .sp-gal{--w:inherit;margin:0;height:calc(var(--w)*1.25 + 38px)}
+html.wine body .svcpan .sp-nav{position:relative;margin:0;min-height:10px;display:flex;justify-content:center}
+html.wine body .svcpan .sp-nav[hidden]{display:none}
+html.wine body .svcpan .sp-nav .ar{position:absolute;z-index:2;top:calc(var(--w)*-.625 - 48px);width:44px;height:44px;background:rgba(255,255,255,.92)}
+html.wine body .svcpan .sp-nav .ar:first-child{right:max(10px,calc(50% - var(--w)*1.2))}
+html.wine body .svcpan .sp-nav .ar:last-child{left:max(10px,calc(50% - var(--w)*1.2))}
+html.wine body .svcpan .sp-info{max-width:600px;margin:12px auto 0;padding:0 22px!important;background:none!important;border:0!important;border-radius:0!important;box-shadow:none!important}
+html.wine body .svcpan .sp-info .sp-head{align-items:center}
+html.wine body .svcpan .sp-info .sp-book{display:flex;justify-content:center;align-items:center;width:100%;margin:14px 0 0!important}
+html.wine body .svcpan .sp-all{justify-content:center;margin:6px auto 0;padding:8px 16px;border:0;background:none;box-shadow:none;color:#5a1a2d}
+@media(hover:hover){html.wine body .svcpan .sp-all:hover{background:#f8eee8;color:#3d0c1b}}
+html.wine body .svcpan .sp-card{box-shadow:0 6px 14px rgba(61,12,27,.18)}
+html.wine body #about .wrap>div>p:last-child{margin-bottom:0!important}
 </style>
 <link rel="stylesheet" href="form.css?v=1">
 </head>
@@ -918,8 +934,7 @@ html.wine body .svcpan .sp-info .sp-book:active{transform:scale(.96)}
 
 <section class="about" id="about"><div class="wrap">
 <div><p class="ey"><span>קצת עליי</span></p><h2 data-c="about_title">נעים להכיר, אני נעה</h2><span class="line"></span>
-<p data-c="about_text">אני נעה דהרי, קוסמטיקאית המתמחה בעיצוב גבות, הרמת גבות והרמת ריסים. אצלי תקבלי יחס אישי, עבודה מדויקת ותוצאה טבעית שמדגישה את היופי שלך.</p>
-<a class="btn" href="#book">קביעת תור ←</a></div>
+<p data-c="about_text">אני נעה דהרי, קוסמטיקאית המתמחה בעיצוב גבות, הרמת גבות והרמת ריסים. אצלי תקבלי יחס אישי, עבודה מדויקת ותוצאה טבעית שמדגישה את היופי שלך.</p></div>
 </div></section>
 
 
@@ -983,6 +998,6 @@ html.wine body .svcpan .sp-info .sp-book:active{transform:scale(.96)}
 </footer>
 
 <script src="form.js?v=1"></script>
-<script src="app.js?v=56"></script>
+<script src="app.js?v=57"></script>
 </body>
 </html>
