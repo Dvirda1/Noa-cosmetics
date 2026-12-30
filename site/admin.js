@@ -219,7 +219,7 @@ async function settings(){
 
 /* ---------- תמונות באתר ---------- */
 let P=null,pbusy=false;
-const purl=id=>/^b\d+$/.test(id)?'images/img'+pad(id.slice(1))+'.jpg?v=2':API+'?action=photo&id='+id;
+const purl=id=>/^b\d+$/.test(id)?'images/img'+pad(id.slice(1))+'.jpg?v=3':API+'?action=photo&id='+id;
 const PERR={full:'יש כבר 24 תמונות בטיפול הזה. כדאי למחוק אחת קודם.',limit:'הועלו היום הרבה תמונות. אפשר להמשיך מחר.',file:'הקובץ הזה לא נפתח כתמונה.',changed:'הסדר השתנה ממכשיר אחר. נסי שוב.'};
 async function pics(){
   try{const j=await adm('photos');if(!j.ok)throw new Error('bad');P=j.photos}catch(e){if(e.message!=='auth'&&$('picbox'))$('picbox').innerHTML='<p class="empty">לא הצלחנו לטעון. נסי לרענן.</p>';return}
