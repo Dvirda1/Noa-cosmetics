@@ -171,7 +171,12 @@ if($('heroimg'))$('heroimg').style.backgroundImage='url('+IMG[2]+')';
   cards.forEach((c,i)=>{c.tabIndex=0;c.setAttribute('role','button');c.setAttribute('aria-expanded','false');c.setAttribute('aria-controls','svcpan');
     const t=()=>c.classList.contains('open')?close():open(i);
     c.addEventListener('click',t);c.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();t()}})});
-  if(cards.length)open(cards[1]?1:0)})();
+  if(cards.length)open(cards[1]?1:0);
+  /* הכניסה הראשונה בגלילה: הכרטיס כולו עולה ומופיע ברכות, ורק אחרי שהתמונות מוכנות לציור */
+  if(cards.length&&'IntersectionObserver' in window&&!matchMedia('(prefers-reduced-motion:reduce)').matches){const btns=document.querySelector('.sp-btns'),both=[pan,btns];
+    pan.classList.remove('show');both.forEach(e=>e.classList.add('soft','wait'));
+    const ready=()=>Promise.race([Promise.all([...pan.querySelectorAll('.sp-card img')].map(m=>m.decode().catch(()=>{}))),new Promise(r=>setTimeout(r,1500))]);ready();
+    const io=new IntersectionObserver(es=>{if(!es.some(x=>x.isIntersecting))return;io.disconnect();ready().then(()=>requestAnimationFrame(()=>{both.forEach(e=>e.classList.remove('wait'));setTimeout(()=>both.forEach(e=>e.classList.remove('soft')),1500)}))},{rootMargin:'0px 0px -10% 0px'});io.observe(pan)}})();
 document.querySelectorAll('[data-bg]').forEach(e=>e.style.backgroundImage='url('+IMG[e.dataset.bg]+')');
 $('lb').onclick=()=>$('lb').classList.remove('on');
 (()=>{const b=$('burger'),m=$('mnav'),links=m.querySelectorAll('a');
