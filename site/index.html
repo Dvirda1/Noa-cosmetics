@@ -861,6 +861,11 @@ html.wine body .ag-back{display:flex;align-items:center;gap:8px;min-height:44px;
 /* קודם התמונות, מתחתן המלבן עם התיאור והמחיר */
 html.wine body .sp-gal-title{margin:26px 0 8px!important;text-align:center}
 html.wine body .svcpan .sp-info{margin-top:22px}
+/* כפתור קביעת התור במלבן המידע: אליפסה בבורדו חי, עם פס זהב פנימי כמו שאר הכפתורים */
+html.wine body .svcpan .sp-info .sp-book{position:relative;min-height:48px;padding:10px 30px!important;border:0!important;border-radius:999px!important;background:linear-gradient(135deg,#a32a4e,#7d1a38)!important;color:#fff!important;-webkit-text-fill-color:#fff;box-shadow:0 8px 20px rgba(140,30,64,.3)!important;transition:transform .25s,filter .25s}
+html.wine body .svcpan .sp-info .sp-book::after{content:'';position:absolute;inset:4px;border:1px solid rgba(240,217,166,.7);border-radius:inherit;pointer-events:none}
+html.wine body .svcpan .sp-info .sp-book:active{transform:scale(.96)}
+@media(hover:hover){html.wine body .svcpan .sp-info .sp-book:hover{filter:brightness(1.1)}}
 </style>
 <link rel="stylesheet" href="form.css?v=1">
 </head>
@@ -977,6 +982,6 @@ html.wine body .svcpan .sp-info{margin-top:22px}
 </footer>
 
 <script src="form.js?v=1"></script>
-<script src="app.js?v=55"></script>
+<script src="app.js?v=56"></script>
 </body>
 </html>
