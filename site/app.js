@@ -110,25 +110,54 @@ const contentReady=API?loadContent():Promise.resolve();
 if(API){const ld=async()=>{try{const r=await fetch(API+'?action=taken');const j=await r.json();taken=new Set(j.taken);closedDays=new Set(j.closed||[]);renderSlots()}catch(e){}};ld();setInterval(ld,30000)}
 if($('heroimg'))$('heroimg').style.backgroundImage='url('+IMG[2]+')';
 /* טיפולים בקליניקה: לחיצה על ריבוע פותחת מתחת תיאור, מחיר וגלריה של אותו טיפול */
-(()=>{const cards=[...document.querySelectorAll('.sc')],pan=$('svcpan');if(!pan)return;
+(()=>{/* הסדר על המסך (הרמת ריסים ראשונה) שונה מהסדר ב-SERVICES וב-GAL, לכן ממיינים לפי svc1..4 */
+  const cards=[...document.querySelectorAll('.sc')].sort((a,b)=>a.dataset.img<b.dataset.img?-1:1),pan=$('svcpan');if(!pan)return;
   let tmr;const open=i=>{cards.forEach((x,j)=>{x.classList.toggle('open',j===i);x.setAttribute('aria-expanded',j===i)});clearTimeout(tmr);
     fill(i)};
   const gname=i=>(cards[i].querySelector('[data-c$="_name"]')||{}).textContent||'';
-  const gallery=i=>{const gal=pan.querySelector('.sp-gal'),none=()=>{pan.querySelector('.sp-gal-title').hidden=!gal.childElementCount};gal.replaceChildren();
-    (GAL[i]||[]).forEach((id,q)=>{const src=photoSrc(id);if(!src)return;const im=document.createElement('img');im.style.setProperty('--k',q);im.onerror=()=>{im.remove();none()};im.src=src;im.loading='eager';im.alt=gname(i)+' – עבודה של נעה';im.onclick=()=>{$('lb').firstChild.src=src;$('lb').classList.add('on')};gal.appendChild(im)});none()};
+  let stop=()=>{};
+  const gallery=i=>{stop();const gal=pan.querySelector('.sp-gal'),nav=pan.querySelector('.sp-nav');gal.replaceChildren();
+    (GAL[i]||[]).forEach((id,q)=>{const src=photoSrc(id);if(!src)return;const d=document.createElement('div'),im=document.createElement('img');d.className='sp-card';im.style.setProperty('--k',Math.min(q,2));
+      im.onerror=()=>{d.remove();stop();stop=deck(gal,nav)};im.src=src;im.loading='eager';im.draggable=false;im.alt=gname(i)+' – עבודה של נעה';d.append(im);gal.append(d)});
+    gal.setAttribute('aria-label','תמונות מהקליניקה: '+gname(i));stop=deck(gal,nav)};
+  /* חפיסה מעגלית: pos = הקלף שבאמצע (גם שבר, בזמן גרירה). בעברית הקלף הבא נמצא משמאל */
+  const deck=(gal,nav)=>{const C=[...gal.children],n=C.length,loop=n>2,calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+    pan.querySelector('.sp-gal-title').hidden=gal.hidden=!n;nav.hidden=n<2;if(!n)return()=>{};
+    const [prev,next]=nav.querySelectorAll('.ar'),dots=nav.querySelector('.dots');let pos=0,raf=0,goal=0;
+    dots.replaceChildren(...C.map(()=>document.createElement('i')));
+    const mod=x=>((x%n)+n)%n,step=()=>C[0].offsetWidth*.7;
+    const paint=()=>{const w=step(),cur=mod(Math.round(pos));C.forEach((c,k)=>{let d=k-pos;if(loop)d=mod(d+n/2)-n/2;const a=Math.abs(d),t=Math.min(a,1);
+        c.style.transform='translate3d('+(-d*w).toFixed(1)+'px,0,0) scale('+(1-Math.min(a,2)*.17).toFixed(3)+')';
+        c.style.filter=t>.02?'blur('+(t*3.2).toFixed(2)+'px)':'none';c.style.opacity=(a<=1?1-a*.3:Math.max(0,.7-(a-1)*1.45)).toFixed(3);
+        c.style.zIndex=100-Math.round(a*20);c.style.setProperty('--on',Math.max(0,1-a*2.5).toFixed(2));c.setAttribute('aria-hidden',k!==cur)});
+      [...dots.children].forEach((e,k)=>e.classList.toggle('on',k===cur));if(!loop){prev.disabled=cur===0;next.disabled=cur===n-1}};
+    const go=(to,ms=460)=>{cancelAnimationFrame(raf);goal=loop?to:Math.max(0,Math.min(n-1,to));if(calm){pos=goal;return paint()}
+      const p0=pos;let t0=0;const f=t=>{t0=t0||t;const k=Math.min(1,(t-t0)/ms);pos=p0+(goal-p0)*(1-Math.pow(1-k,3));paint();if(k<1)raf=requestAnimationFrame(f)};raf=requestAnimationFrame(f)};
+    prev.onclick=()=>go(Math.round(goal)-1);next.onclick=()=>go(Math.round(goal)+1);
+    const big=()=>{$('lb').firstChild.src=C[mod(Math.round(pos))].firstChild.src;$('lb').classList.add('on')};
+    let x0=null,p0=0,moved=false,lx=0,lt=0,v=0;
+    gal.onpointerdown=e=>{if(e.button||x0!==null)return;cancelAnimationFrame(raf);x0=lx=e.clientX;lt=e.timeStamp;p0=pos;v=0;moved=false};
+    gal.onpointermove=e=>{if(x0===null)return;const dx=e.clientX-x0;if(!moved){if(Math.abs(dx)<6||n<2)return;moved=true;gal.classList.add('drag');try{gal.setPointerCapture(e.pointerId)}catch(_){}}
+      const dt=e.timeStamp-lt;if(dt>0){v=.6*(e.clientX-lx)/dt+.4*v;lx=e.clientX;lt=e.timeStamp}
+      pos=p0+dx/step();if(!loop)pos=Math.max(-.3,Math.min(n-.7,pos));paint()};
+    const end=e=>{if(x0===null)return;x0=null;gal.classList.remove('drag');const s=e.timeStamp-lt>90?0:v*150/step();go(moved?Math.max(Math.round(p0)-2,Math.min(Math.round(p0)+2,Math.round(pos+Math.max(-.7,Math.min(.7,s))))):Math.round(pos))};
+    gal.onpointerup=gal.onpointercancel=end;gal.onpointerleave=e=>{if(!moved)end(e)};
+    gal.onclick=e=>{if(moved){moved=false;return}const r=gal.getBoundingClientRect(),d=(e.clientX-r.left-r.width/2)/C[0].offsetWidth;if(Math.abs(d)<=.5)big();else go(Math.round(goal)+(d<0?1:-1))};
+    gal.onkeydown=e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();go(Math.round(goal)+(e.key==='ArrowLeft'?1:-1))}else if(e.key==='Enter'){e.preventDefault();big()}};
+    const rs=()=>paint();addEventListener('resize',rs);paint();return()=>{cancelAnimationFrame(raf);removeEventListener('resize',rs)}};
   galDraw=()=>{const i=cards.findIndex(c=>c.classList.contains('open'));if(i>=0&&!pan.hidden)gallery(i);pre()};
   const fill=i=>{const c=cards[i],g=k=>(c.querySelector('[data-c$="_'+k+'"]')||{}).textContent||'';pan.classList.remove('out');
-    pan.innerHTML='<div class="sp-info"><div class="sp-head"><div><h3></h3><p></p></div><div class="sp-price"></div></div><button type="button" class="btn sp-book"></button></div><div class="sp-gal-title">תמונות מהקליניקה</div><div class="sp-gal"></div>';
+    pan.innerHTML='<div class="sp-info"><div class="sp-head"><div><h3></h3><p></p></div><div class="sp-price"></div></div><button type="button" class="btn sp-book"></button></div><div class="sp-gal-title">תמונות מהקליניקה</div><div class="sp-gal" role="group" aria-roledescription="גלריה" tabindex="0"></div><div class="rvnav sp-nav"><button class="ar" type="button" aria-label="התמונה הקודמת"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button><div class="dots" aria-hidden="true"></div><button class="ar" type="button" aria-label="התמונה הבאה"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button></div>';
     pan.querySelector('h3').textContent=g('name');pan.querySelector('p').textContent=g('desc');pan.querySelector('.sp-price').textContent=g('price')+' ₪';pan.querySelector('.sp-book').textContent='לקביעת תור ל'+g('name')+' ←';
-    gallery(i);
+    pan.hidden=false;gallery(i);
     pan.querySelector('.sp-book').onclick=()=>{if(SERVICES[i]){st.svc=SERVICES[i].k;renderSvc();upd()}$('book').scrollIntoView({behavior:'smooth'})};
-    pan.hidden=false;pan.classList.remove('show');void pan.offsetWidth;pan.classList.add('show')};
+    pan.classList.remove('show');void pan.offsetWidth;pan.classList.add('show')};
   const close=()=>{clearTimeout(tmr);pan.classList.remove('out');cards.forEach(x=>{x.classList.remove('open');x.setAttribute('aria-expanded','false')});pan.hidden=true};
   const pre=()=>GAL.flat().forEach(id=>{const u=photoSrc(id);if(u)(new Image()).src=u});if(document.readyState==='complete')setTimeout(pre,300);else addEventListener('load',()=>setTimeout(pre,300));
   cards.forEach((c,i)=>{c.tabIndex=0;c.setAttribute('role','button');c.setAttribute('aria-expanded','false');c.setAttribute('aria-controls','svcpan');
     const t=()=>c.classList.contains('open')?close():open(i);
     c.addEventListener('click',t);c.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();t()}})});
-  if(cards.length)open(0)})();
+  if(cards.length)open(cards[1]?1:0)})();
 document.querySelectorAll('[data-bg]').forEach(e=>e.style.backgroundImage='url('+IMG[e.dataset.bg]+')');
 $('lb').onclick=()=>$('lb').classList.remove('on');
 (()=>{const b=$('burger'),m=$('mnav'),links=m.querySelectorAll('a');
