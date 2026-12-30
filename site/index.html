@@ -833,11 +833,7 @@ html.wine body .sp-gal:focus-visible .sp-card[aria-hidden=false]{outline:2px sol
 html.wine body .sp-nav{margin-top:2px}html.wine body .sp-nav[hidden]{display:none}
 @media(max-width:600px){html.wine body .sp-gal{margin:0 -20px}}
 /* כל התמונות: דף שנפתח מעל האתר. האתר נשאר גלוי מסביב, ולחיצה עליו סוגרת */
-html.wine body .sp-all{display:flex;align-items:center;gap:8px;margin:14px auto 0 0;padding:10px 18px;min-height:44px;border:1px solid rgba(198,154,85,.75);border-radius:999px;background:#fff;color:#3d0c1b;font:500 1rem Heebo,Arial,sans-serif;cursor:pointer;box-shadow:0 6px 16px rgba(61,12,27,.08);transition:background .25s,color .25s,transform .25s}
-html.wine body .sp-all[hidden]{display:none}
-html.wine body .sp-all svg,html.wine body .ag-back svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-html.wine body .sp-all:active{transform:scale(.96)}
-@media(hover:hover){html.wine body .sp-all:hover{background:#3d0c1b;color:#f8eee8}}
+html.wine body .sp-b svg,html.wine body .ag-back svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .ag{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:calc(env(safe-area-inset-top,0px) + 74px) 14px calc(env(safe-area-inset-bottom,0px) + 64px);border:0;background:rgba(40,8,18,.42);overflow:hidden;cursor:pointer;animation:agIn .3s ease both}
 .ag:not([open]){display:none}.ag[open]{display:flex;justify-content:center}.ag::backdrop{background:transparent}
 .ag-box{cursor:auto;width:100%;max-width:980px;max-height:100%;display:flex;flex-direction:column;background:#f8eee8;color:#3d0c1b;border-radius:26px;overflow:hidden;border:1px solid rgba(240,217,166,.8);box-shadow:0 30px 70px rgba(30,5,12,.45);animation:agUp .45s cubic-bezier(.2,.8,.2,1) both}
@@ -861,28 +857,33 @@ html.wine body .ag-back{display:flex;align-items:center;gap:8px;min-height:44px;
 /* קודם התמונות, מתחתן המלבן עם התיאור והמחיר */
 html.wine body .sp-gal-title{margin:26px 0 8px!important;text-align:center}
 html.wine body .svcpan .sp-info{margin-top:22px}
-/* כפתור קביעת התור במלבן המידע: אליפסה באותם צבעים כמו לקביעת תור בתמונה הראשית (לשנות את שניהם יחד) */
+/* כפתור קביעת התור שמתחת לכרטיס (.sp-b.main): אותם צבעים כמו לקביעת תור בתמונה הראשית (לשנות את שניהם יחד) */
 html.wine body header#top.hero .hero-btns .btn:not(.ghost){background:linear-gradient(135deg,#7a2a41,#5a1a2d)!important}
-html.wine body .svcpan .sp-info .sp-book{position:relative;min-height:48px;padding:10px 30px!important;border:0!important;border-radius:999px!important;background:linear-gradient(135deg,#7a2a41,#5a1a2d)!important;color:#f8eee8!important;-webkit-text-fill-color:#f8eee8;font-weight:600!important;box-shadow:0 5px 14px rgba(30,4,12,.26)!important;transition:transform .25s,filter .25s}
-html.wine body .svcpan .sp-info .sp-book::after{content:'';position:absolute;inset:4px;border:1px solid rgba(240,217,166,.7);border-radius:inherit;pointer-events:none}
-html.wine body .svcpan .sp-info .sp-book:active{transform:scale(.96)}
-@media(hover:hover){html.wine body .svcpan .sp-info .sp-book:hover{filter:brightness(1.1)}}
 /* הטיפול כחלק אחד: כרטיס אחד עם התמונות, המידע, קביעת התור ומתחת "לכל התמונות" */
 html.wine body .svcpan{--w:min(60vw,320px);position:relative;background:#fff!important;border:1px solid rgba(198,154,85,.45)!important;border-radius:28px!important;box-shadow:0 14px 34px rgba(61,12,27,.1)!important;padding:18px 0 14px!important;overflow:hidden}
 html.wine body .svcpan .sp-gal-title{margin:0 0 2px!important}
 html.wine body .svcpan .sp-gal{--w:inherit;margin:0;height:calc(var(--w)*1.25 + 38px)}
-html.wine body .svcpan .sp-nav{position:relative;margin:0;min-height:10px;display:flex;justify-content:center}
+/* החצים בשורת הנקודות, מתחת לתמונה: לא מסתירים אותה */
+html.wine body .svcpan .sp-nav{margin:-6px 0 0;display:flex;align-items:center;justify-content:center;gap:18px}
+html.wine body .svcpan .sp-nav .ar{width:44px;height:44px;box-shadow:none}
 html.wine body .svcpan .sp-nav[hidden]{display:none}
-html.wine body .svcpan .sp-nav .ar{position:absolute;z-index:2;top:calc(var(--w)*-.625 - 48px);width:44px;height:44px;background:rgba(255,255,255,.92)}
-html.wine body .svcpan .sp-nav .ar:first-child{right:max(10px,calc(50% - var(--w)*1.2))}
-html.wine body .svcpan .sp-nav .ar:last-child{left:max(10px,calc(50% - var(--w)*1.2))}
-html.wine body .svcpan .sp-info{max-width:600px;margin:12px auto 0;padding:0 22px!important;background:none!important;border:0!important;border-radius:0!important;box-shadow:none!important}
+html.wine body .svcpan .sp-info{max-width:600px;margin:10px auto 0;padding:0 22px!important;background:none!important;border:0!important;border-radius:0!important;box-shadow:none!important}
 html.wine body .svcpan .sp-info .sp-head{align-items:center}
-html.wine body .svcpan .sp-info .sp-book{display:flex;justify-content:center;align-items:center;width:100%;margin:14px 0 0!important}
-html.wine body .svcpan .sp-all{justify-content:center;margin:6px auto 0;padding:8px 16px;border:0;background:none;box-shadow:none;color:#5a1a2d}
-@media(hover:hover){html.wine body .svcpan .sp-all:hover{background:#f8eee8;color:#3d0c1b}}
 html.wine body .svcpan .sp-card{box-shadow:0 6px 14px rgba(61,12,27,.18)}
 html.wine body #about .wrap>div>p:last-child{margin-bottom:0!important}
+/* שני כפתורים קבועים מתחת לכרטיס, זה ליד זה: תור מימין, תמונות משמאל */
+html.wine body .svcpan{padding-bottom:22px!important}
+html.wine body .sp-btns{display:flex;gap:12px;max-width:600px;margin:16px auto 0}
+html.wine body .sp-b{position:relative;flex:1 1 0;min-width:0;min-height:54px;display:flex;align-items:center;justify-content:center;gap:8px;padding:0 12px;border:1px solid rgba(61,12,27,.16);border-radius:999px;background:#fff;color:#3d0c1b;font:600 clamp(.92rem,4vw,1.06rem) Heebo,Arial,sans-serif;white-space:nowrap;cursor:pointer;box-shadow:0 5px 14px rgba(30,4,12,.14);transition:transform .25s,box-shadow .25s}
+html.wine body .sp-b[hidden]{display:none}
+html.wine body .sp-b.main{background:linear-gradient(135deg,#7a2a41,#5a1a2d);color:#f8eee8;box-shadow:0 5px 14px rgba(30,4,12,.26)}
+html.wine body .sp-b::after{content:'';position:absolute;inset:4px;border:1px solid rgba(198,154,85,.75);border-radius:inherit;pointer-events:none}
+html.wine body .sp-b.main::after{border-color:rgba(240,217,166,.7)}
+html.wine body .sp-b:active{transform:scale(.96)}
+html.wine body .sp-b:focus-visible{outline:2px solid #8c4456;outline-offset:3px}
+@media(hover:hover){html.wine body .sp-b:hover{transform:translateY(-2px);box-shadow:0 10px 22px rgba(30,4,12,.24)}}
+@media(max-width:350px){html.wine body .sp-btns{gap:8px}html.wine body .sp-b{padding:0 6px;gap:5px;font-size:.88rem}}
+@media(prefers-reduced-motion:reduce){html.wine body .sp-b{transition:none}}
 </style>
 <link rel="stylesheet" href="form.css?v=1">
 </head>
@@ -928,6 +929,7 @@ html.wine body #about .wrap>div>p:last-child{margin-bottom:0!important}
 <div class="sc" data-img="svc4_image" data-i="4" style="--ph:linear-gradient(160deg,#c9aa9b,#85695d)"><div class="cap"><b data-c="svc4_name">חבילה משולבת</b><small><span data-c="svc4_desc">כמה טיפולים בביקור אחד</span> · <span data-c="svc4_price">320</span> ₪</small></div></div>
 </div>
 <div class="svcpan" id="svcpan" hidden></div>
+<div class="sp-btns"><button type="button" class="sp-b main" id="spBook">לקביעת תור<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M6 14l6 6 6-6"/></svg></button><button type="button" class="sp-b" id="spAll">לכל התמונות<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4M10 6l-6 6 6 6"/></svg></button></div>
 </div></div></section>
 
 
@@ -998,6 +1000,6 @@ html.wine body #about .wrap>div>p:last-child{margin-bottom:0!important}
 </footer>
 
 <script src="form.js?v=1"></script>
-<script src="app.js?v=57"></script>
+<script src="app.js?v=58"></script>
 </body>
 </html>
