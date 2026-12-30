@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="he" dir="rtl" class="wine">
+<html lang="he" dir="rtl" class="wine one">
 <head>
 <meta charset="utf-8">
 <meta name="color-scheme" content="light">
@@ -892,6 +892,16 @@ html.wine body .soft.wait *{animation:none!important}
 html.wine body .svcpan.show .sp-gal img{animation:spSoft .7s cubic-bezier(.22,.61,.36,1) both}
 html.wine body .svcpan.show :is(.sp-info,.sp-price,.sp-gal-title,.sp-head h3,.sp-head p){animation:spSoft .6s cubic-bezier(.22,.61,.36,1) both}
 @keyframes spSoft{from{opacity:0}}
+/* צבע אחד לכל האתר (הרקע של "השירותים שלי"), חוץ מהמסך הראשי ומיצירת קשר. לביטול: להוריד את one מה-html */
+html.wine.one body :is(#services,#about,#reviews,#faq,#book){background:#f8eee8!important}
+html.wine.one #about{--txt:#3d0c1b;--soft:#54303b;color:#3d0c1b!important}
+html.wine.one body #about .wrap>div{background:#fff!important;border:1px solid rgba(198,154,85,.45)!important;border-radius:28px!important;box-shadow:0 14px 34px rgba(61,12,27,.1)!important}
+html.wine.one body #about .ey{color:#7a5a22!important}
+html.wine.one body #about h2{color:#3d0c1b!important}
+html.wine.one body #about p:not(.ey){color:#54303b!important}
+/* פס זהב עדין בין החלקים, כי הרקע כבר לא מפריד */
+html.wine.one body :is(#about,#reviews,#faq,#book){border-top:0!important;position:relative}
+html.wine.one body :is(#about,#reviews,#faq,#book)::before{content:''!important;display:block!important;position:absolute;top:0;left:50%;right:auto;width:min(78%,620px);height:1px;transform:translateX(-50%);background:linear-gradient(90deg,transparent,#c69a55,transparent)!important;pointer-events:none}
 </style>
 <link rel="stylesheet" href="form.css?v=1">
 </head>
