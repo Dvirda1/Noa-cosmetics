@@ -23,7 +23,7 @@ function hoursFor(d){const w=d.getDay();if(w===5||w===6||closedDays.has(dk(d))||
 const gi=u=>{const m=String(u).match(/[-\w]{25,}/);return /drive\.google|^[-\w]{25,}$/.test(u)&&m?'https://drive.google.com/thumbnail?id='+m[0]+'&sz=w1200':u};
 const fixText = v => String(v ?? '').replace(/סגנוד/g,'סגנון');
 /* תמונות שנבחרו בדף הניהול. b7 = תמונה מקורית, u… = תמונה שהועלתה. נשמר בדפדפן כדי שבכניסה הבאה לא תהיה החלפה מול העיניים */
-let GAL=[[13,10,11,12,7],[17,9,3,15,6],[1,8,2],[16,5,4,14]].map(a=>a.map(n=>'b'+n)),galDraw=null;const GAL0=GAL;
+let GAL=[[13,10,11,12,7,1,8,2],[17,9,3,15,6,14],[16],[16,5,4]].map(a=>a.map(n=>'b'+n)),galDraw=null;const GAL0=GAL;
 const photoSrc=id=>/^b\d+$/.test(id)?IMG[id.slice(1)-1]:/^u[0-9a-f]{32}$/.test(id)?API+'?action=photo&id='+id:'';
 function setHero(h){const e=document.querySelector('.hero-photo');if(!e)return;const src=h&&photoSrc(h.id);
   if(!src){e.style.removeProperty('background-image');e.style.removeProperty('background-position');return}
