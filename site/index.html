@@ -763,7 +763,12 @@ html.wine body section .faq.rv:not(.title):not(h2){background:none!important;bor
 html.wine body header#top.hero .hero-photo{background-image:url(images/hero-wide.jpg?v=2);background-position:50% 30%}
 html.wine body header#top.hero .hero-title i{background:#f0d9a6;box-shadow:0 0 8px rgba(30,4,12,.75)}
 @media(min-width:601px) and (max-width:860px){html.wine body header#top.hero .hero-photo{right:-5%;width:auto}}
-@media(max-width:600px){html.wine body header#top.hero .hero-photo{background-image:url(images/hero-phone.jpg?v=2);background-position:50% 0}}
+@media(max-width:600px){
+html.wine body header#top.hero{background:radial-gradient(ellipse 95% 45% at 50% 82%,#5e1c30,#3d0c1b 78%)!important}
+html.wine body header#top.hero .hero-photo{background-image:url(images/hero-phone.jpg?v=3);background-position:50% 30%;top:0;bottom:auto;height:108vw!important;-webkit-mask-image:linear-gradient(#000 74%,rgba(0,0,0,.86) 81%,rgba(0,0,0,.45) 90%,rgba(0,0,0,.12) 96%,transparent)!important;mask-image:linear-gradient(#000 74%,rgba(0,0,0,.86) 81%,rgba(0,0,0,.45) 90%,rgba(0,0,0,.12) 96%,transparent)!important}
+html.wine body header#top.hero .hero-in{box-sizing:border-box!important;min-height:0!important;height:auto!important;padding-top:calc(108vw - 4px)!important}
+html.wine body header#top.hero .hero-btns .btn:not(.ghost){background:linear-gradient(135deg,#7a2a41,#5a1a2d)!important}
+}
 @media(min-width:861px){
 html.wine body header#top.hero{background:radial-gradient(ellipse 60% 90% at 88% 48%,#5e1c30,#3d0c1b 75%)!important}
 html.wine body header#top.hero .hero-photo{top:0;bottom:0;left:0;right:auto;width:63%;-webkit-mask-image:linear-gradient(to right,#000 72%,rgba(0,0,0,.88) 80%,rgba(0,0,0,.5) 89%,rgba(0,0,0,.14) 96%,transparent)!important;mask-image:linear-gradient(to right,#000 72%,rgba(0,0,0,.88) 80%,rgba(0,0,0,.5) 89%,rgba(0,0,0,.14) 96%,transparent)!important}
