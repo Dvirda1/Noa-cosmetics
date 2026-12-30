@@ -8,5 +8,5 @@
   "lang": "he",
   "background_color": "#f8eee8",
   "theme_color": "#3d0c1b",
-  "icons": [{ "src": "/apple-touch-icon.png", "sizes": "180x180", "type": "image/png" }]
+  "icons": [{ "src": "/icon-nc-180.png", "sizes": "180x180", "type": "image/png" }, { "src": "/icon-nc-512.png", "sizes": "512x512", "type": "image/png" }]
 }
