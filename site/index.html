@@ -11,7 +11,7 @@
 <meta property="og:description" content="עיצוב גבות, הרמת גבות והרמת ריסים בשדרות. קביעת תור אונליין.">
 <meta property="og:url" content="https://noa-cosmetics.vercel.app/">
 <meta property="og:site_name" content="Noa Cosmetics">
-<meta property="og:image" content="https://noa-cosmetics.vercel.app/og-image.jpg?v=7">
+<meta property="og:image" content="https://noa-cosmetics.vercel.app/og-image.jpg?v=8">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Noa Cosmetics – נעה דהרי, עיצוב גבות והרמת ריסים">
@@ -759,6 +759,10 @@ html.wine body section .faq.rv:not(.title):not(h2){background:none!important;bor
 .faq-more:not(.open) details{transform:none;transition:opacity .3s ease!important}
 /* קיפול השאלות כלפי מעלה: כל שאלה מעל זו שאחריה */
 .faq.fold>details{position:relative;z-index:2}.faq.fold .faq-more details{position:relative;z-index:calc(20 - var(--i));transition:none!important}.faq.fold .faq-more{position:relative;z-index:1}.faq.fold .faq-more>div{isolation:isolate}
+/* ===== התמונה הראשית: עין וגבה אחת. חיתוך לאורך לטלפון ולרוחב למחשב ===== */
+html.wine body header#top.hero .hero-photo{background-image:url(images/hero-wide.jpg?v=1);background-position:50% 58%}
+html.wine body header#top.hero .hero-title i{background:#f0d9a6;box-shadow:0 0 8px rgba(30,4,12,.75)}
+@media(max-width:860px){html.wine body header#top.hero .hero-photo{background-image:url(images/hero-phone.jpg?v=1);background-position:50% 40%}}
 </style>
 <link rel="stylesheet" href="form.css?v=1">
 </head>
@@ -869,6 +873,6 @@ html.wine body section .faq.rv:not(.title):not(h2){background:none!important;bor
 </footer>
 
 <script src="form.js?v=1"></script>
-<script src="app.js?v=45"></script>
+<script src="app.js?v=46"></script>
 </body>
 </html>

@@ -5,7 +5,7 @@ document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest
   const t=id?document.getElementById(id):null;if(!t&&id!=='top'&&id)return;e.preventDefault();
   (t||document.body).scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});
   if(location.hash)history.replaceState(null,'',location.pathname+location.search)});
-const IMG=["images/img01.jpg", "images/img02.jpg", "images/img03.jpg", "images/img04.jpg", "images/img05.jpg", "images/img06.jpg", "images/img07.jpg", "images/img08.jpg", "images/img09.jpg", "images/img10.jpg", "images/img11.jpg", "images/img12.jpg", "images/img13.jpg", "images/img14.jpg", "images/img15.jpg"];
+const IMG=["images/img01.jpg", "images/img02.jpg", "images/img03.jpg", "images/img04.jpg", "images/img05.jpg", "images/img06.jpg", "images/img07.jpg", "images/img08.jpg", "images/img09.jpg", "images/img10.jpg", "images/img11.jpg", "images/img12.jpg", "images/img13.jpg", "images/img14.jpg", "images/img15.jpg", "images/img16.jpg"];
 const API='/api';
 const SERVICES=[{k:'brows',n:'עיצוב גבות',p:60},{k:'lash',n:'הרמת ריסים',p:200},{k:'lift',n:'הרמת גבות',p:150},{k:'combo',n:'חבילה משולבת',p:320}];
 const DN=['ראשון','שני','שלישי','רביעי','חמישי','שישי'];
@@ -18,7 +18,7 @@ function hoursFor(d){const w=d.getDay();if(w===5||w===6||closedDays.has(dk(d))||
 const gi=u=>{const m=String(u).match(/[-\w]{25,}/);return /drive\.google|^[-\w]{25,}$/.test(u)&&m?'https://drive.google.com/thumbnail?id='+m[0]+'&sz=w1200':u};
 const fixText = v => String(v ?? '').replace(/סגנוד/g,'סגנון');
 /* תמונות שנבחרו בדף הניהול. b7 = תמונה מקורית, u… = תמונה שהועלתה. נשמר בדפדפן כדי שבכניסה הבאה לא תהיה החלפה מול העיניים */
-let GAL=[[13,10,11,12,7],[9,3,15,6],[1,8,2],[5,4,14]].map(a=>a.map(n=>'b'+n)),galDraw=null;const GAL0=GAL;
+let GAL=[[13,10,11,12,7],[9,3,15,6],[1,8,2],[16,5,4,14]].map(a=>a.map(n=>'b'+n)),galDraw=null;const GAL0=GAL;
 const photoSrc=id=>/^b\d+$/.test(id)?IMG[id.slice(1)-1]:/^u[0-9a-f]{32}$/.test(id)?API+'?action=photo&id='+id:'';
 function setHero(h){const e=document.querySelector('.hero-photo');if(!e)return;const src=h&&photoSrc(h.id);
   if(!src){e.style.removeProperty('background-image');e.style.removeProperty('background-position');return}
