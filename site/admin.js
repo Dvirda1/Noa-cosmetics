@@ -227,7 +227,7 @@ async function pics(){
 function drawPics(){const box=$('picbox');if(!box)return;
   const up=(k,t,multi)=>'<label class="btn sm upbtn">'+t+'<input type="file" accept="image/*" data-up="'+k+'"'+(multi?' multiple':'')+'></label>';
   box.innerHTML='<p class="muted" style="margin:0 0 12px">לחיצה על תמונה פותחת אפשרויות: הזזה או מחיקה. שינוי מופיע באתר תוך דקה-שתיים.<br><b>חשוב:</b> מעלים רק תמונות שהלקוחה אישרה לפרסם.</p>'
-   +'<div class="card pics"><h3><span>התמונה הראשית</span>'+up('hero','החלפה')+'</h3><img class="pbig" style="margin:0" alt="התמונה הראשית" src="'+esc(P.hero?purl(P.hero.id):'images/hero-phone.jpg?v=3')+'">'
+   +'<div class="card pics"><h3><span>התמונה הראשית</span>'+up('hero','החלפה')+'</h3><img class="pbig" style="margin:0" alt="התמונה הראשית" src="'+esc(P.hero?purl(P.hero.id):'images/hero-phone.jpg?v=4')+'">'
    +(P.hero?'<div class="row" style="margin-top:10px"><button class="btn ghost sm" id="hpos">שינוי מיקום</button><button class="btn ghost sm" id="hreset">חזרה לתמונה המקורית</button></div>':'')+'</div>'
    +P.g.map((g,i)=>'<div class="card pics"><h3><span>'+esc(D.services[i])+' ('+g.length+')</span>'+up(i,'+ הוספה',true)+'</h3>'
      +(g.length?'<div class="pgrid">'+g.map((id,q)=>'<button data-pic="'+i+':'+esc(id)+'" aria-label="תמונה '+(q+1)+' של '+esc(D.services[i])+'"><img loading="lazy" alt="" src="'+esc(purl(id))+'">'+(q?'':'<span class="no1">ראשונה</span>')+'</button>').join('')+'</div>':'<p class="muted" style="margin:0">אין תמונות. באתר החלק הזה יופיע בלי תמונות.</p>')+'</div>').join('')
