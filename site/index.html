@@ -759,10 +759,23 @@ html.wine body section .faq.rv:not(.title):not(h2){background:none!important;bor
 .faq-more:not(.open) details{transform:none;transition:opacity .3s ease!important}
 /* קיפול השאלות כלפי מעלה: כל שאלה מעל זו שאחריה */
 .faq.fold>details{position:relative;z-index:2}.faq.fold .faq-more details{position:relative;z-index:calc(20 - var(--i));transition:none!important}.faq.fold .faq-more{position:relative;z-index:1}.faq.fold .faq-more>div{isolation:isolate}
-/* ===== התמונה הראשית: עין וגבה אחת. חיתוך לאורך לטלפון ולרוחב למחשב ===== */
-html.wine body header#top.hero .hero-photo{background-image:url(images/hero-wide.jpg?v=1);background-position:50% 58%}
+/* ===== התמונה הראשית: חיתוך לאורך לטלפון. במחשב היא בצד ונמסה אל הבורדו, והכותרת לידה ===== */
+html.wine body header#top.hero .hero-photo{background-image:url(images/hero-wide.jpg?v=2);background-position:50% 30%}
 html.wine body header#top.hero .hero-title i{background:#f0d9a6;box-shadow:0 0 8px rgba(30,4,12,.75)}
-@media(max-width:860px){html.wine body header#top.hero .hero-photo{background-image:url(images/hero-phone.jpg?v=1);background-position:50% 40%}}
+@media(min-width:601px) and (max-width:860px){html.wine body header#top.hero .hero-photo{right:-5%;width:auto}}
+@media(max-width:600px){html.wine body header#top.hero .hero-photo{background-image:url(images/hero-phone.jpg?v=2);background-position:50% 0}}
+@media(min-width:861px){
+html.wine body header#top.hero{background:radial-gradient(ellipse 60% 90% at 88% 48%,#5e1c30,#3d0c1b 75%)!important}
+html.wine body header#top.hero .hero-photo{top:0;bottom:0;left:0;right:auto;width:63%;-webkit-mask-image:linear-gradient(to right,#000 72%,rgba(0,0,0,.88) 80%,rgba(0,0,0,.5) 89%,rgba(0,0,0,.14) 96%,transparent)!important;mask-image:linear-gradient(to right,#000 72%,rgba(0,0,0,.88) 80%,rgba(0,0,0,.5) 89%,rgba(0,0,0,.14) 96%,transparent)!important}
+html.wine body header#top.hero::after{--up:90px;right:0}
+html.wine body header#top.hero::before{height:120px}
+html.wine body header#top.hero .hero-in{display:flex!important;align-items:center;justify-content:flex-start;box-sizing:border-box;width:100%;max-width:none!important;min-height:clamp(480px,48vw,760px);margin:0!important;padding:96px 3.4vw 40px!important}
+html.wine body header#top.hero .hero-txt{flex:none;width:39vw;max-width:680px;margin:0!important;padding:0!important}
+html.wine body header#top.hero .hero-txt p.hero-title{font-size:clamp(1.5rem,2.65vw,3rem)!important;margin:0 auto 38px!important;padding-bottom:.7em}
+html.wine body header#top.hero .hero-btns{display:flex!important;flex-wrap:nowrap!important;justify-content:center;width:100%!important;max-width:none!important}
+html.wine body header#top.hero .hero-btns .btn{flex:0 1 auto;width:auto!important;min-width:0;max-width:none!important;white-space:nowrap;padding:0 clamp(16px,2vw,34px)!important;font-size:clamp(.92rem,1.25vw,1.12rem)!important}
+html.wine body header#top.hero .hero-btns .btn:not(.ghost){background:linear-gradient(135deg,#7a2a41,#5a1a2d)!important}
+}
 </style>
 <link rel="stylesheet" href="form.css?v=1">
 </head>
@@ -873,6 +886,6 @@ html.wine body header#top.hero .hero-title i{background:#f0d9a6;box-shadow:0 0 8
 </footer>
 
 <script src="form.js?v=1"></script>
-<script src="app.js?v=46"></script>
+<script src="app.js?v=47"></script>
 </body>
 </html>
