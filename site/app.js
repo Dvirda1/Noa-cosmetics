@@ -5,6 +5,11 @@ document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest
   const t=id?document.getElementById(id):null;if(!t&&id!=='top'&&id)return;e.preventDefault();
   (t||document.body).scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});
   if(location.hash)history.replaceState(null,'',location.pathname+location.search)});
+/* פתיח: נגיעה, גלילה או מקש מדלגים ישר לפתיחת העין */
+(()=>{const el=document.getElementById('intro');if(!el||!document.getAnimations)return;let done=false;
+const skip=()=>{if(done)return;done=true;document.getAnimations().forEach(a=>{if(/^in-/.test(a.animationName||'')&&(a.currentTime||0)<1500)a.currentTime=1500})};
+el.addEventListener('pointerdown',skip);addEventListener('wheel',skip,{once:true,passive:true});addEventListener('keydown',skip,{once:true});
+setTimeout(()=>el.remove(),6000)})();
 const IMG=["images/img01.jpg", "images/img02.jpg", "images/img03.jpg", "images/img04.jpg", "images/img05.jpg", "images/img06.jpg", "images/img07.jpg", "images/img08.jpg", "images/img09.jpg", "images/img10.jpg", "images/img11.jpg", "images/img12.jpg", "images/img13.jpg", "images/img14.jpg", "images/img15.jpg", "images/img16.jpg?v=2", "images/img17.jpg?v=4"];
 const API='/api';
 const SERVICES=[{k:'brows',n:'עיצוב גבות',p:60},{k:'lash',n:'הרמת ריסים',p:200},{k:'lift',n:'הרמת גבות',p:150},{k:'combo',n:'חבילה משולבת',p:320}];
